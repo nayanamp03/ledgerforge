@@ -1,0 +1,54 @@
+"""Task 3: the loader fills the tables, can be re-run, and never leaves a half-loaded database."""
+import shutil
+
+import pandas as pd
+import pytest
+from sqlalchemy import func, select
+
+from app.config import settings
+from app.models import Employee
+from scripts import seed
+from tests.conftest import TMP
+
+
+def counts(db):
+    return {name: db.scalar(select(func.count()).select_from(model)) for model, name in seed.LOAD_ORDER}
+
+
+def test_counts_match_the_csv_files(db):
+    c = counts(db)
+    assert (c["departments"], c["roles"], c["employees"]) == (11, 58, 745)
+    for _, name in seed.LOAD_ORDER:
+        assert c[name] == len(pd.read_csv(f"{settings.data_dir}/{name}.csv"))
+
+
+def test_running_the_loader_twice_changes_nothing(db):
+    before = counts(db)
+    seed.run(verbose=False)
+    seed.run(verbose=False)
+    db.expire_all()
+    assert counts(db) == before
+
+
+def test_a_failed_load_leaves_the_old_data_untouched(db):
+    before = counts(db)
+    bad = TMP / "bad_data"
+    shutil.copytree(settings.data_dir, bad, dirs_exist_ok=True)
+    roles = pd.read_csv(bad / "roles.csv", dtype=str)
+    roles.loc[0, "department_id"] = "D99"  # a department that does not exist -> foreign key error mid-load
+    roles.to_csv(bad / "roles.csv", index=False)
+    with pytest.raises(Exception):
+        seed.run(data_dir=bad, verbose=False)
+    db.expire_all()
+    assert counts(db) == before  # rolled back: still the full, original company
+
+
+def test_manager_links_survive_the_two_step_employee_load(db):
+    emp = db.get(Employee, "EMP-0001")
+    assert emp.manager_id == "EMP-0002"  # EMP-0002 comes AFTER EMP-0001 in the file
+    assert db.scalar(select(func.count()).select_from(Employee).where(Employee.manager_id.is_(None))) == 1
+
+
+def test_integrity_checks_pass(db):
+    results = seed.integrity_checks(db)
+    assert results and all(ok for _, ok, _ in results)

@@ -1,0 +1,66 @@
+"""Test set-up. Every test gets its OWN fresh copy of a fully seeded database, so tests cannot affect each other.
+
+The database URL is set BEFORE the app is imported, so tests never touch your real ledgerforge.db.
+"""
+import os
+import shutil
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+TMP = Path(tempfile.mkdtemp(prefix="ledgerforge_tests_"))
+os.environ["DATABASE_URL"] = f"sqlite:///{TMP / 'test.db'}"
+os.environ["DATA_DIR"] = str(ROOT / "data")
+
+import pytest  # noqa: E402
+from alembic import command  # noqa: E402
+from alembic.config import Config  # noqa: E402
+
+
+def alembic_config(url: str | None = None) -> Config:
+    cfg = Config(str(ROOT / "alembic.ini"))
+    cfg.set_main_option("script_location", str(ROOT / "alembic"))
+    if url:
+        cfg.attributes["override_url"] = url
+    return cfg
+
+
+@pytest.fixture(scope="session")
+def template_db():
+    """Build the schema with Alembic and load the CSVs ONCE; every test copies this file."""
+    command.upgrade(alembic_config(), "head")
+    from app.database import engine
+    from scripts import seed
+
+    seed.run(verbose=False)
+    engine.dispose()
+    template = TMP / "template.db"
+    shutil.copyfile(TMP / "test.db", template)
+    return template
+
+
+@pytest.fixture(autouse=True)
+def fresh_db(template_db):
+    from app.database import engine
+
+    engine.dispose()
+    shutil.copyfile(template_db, TMP / "test.db")
+    yield
+    engine.dispose()
+
+
+@pytest.fixture
+def client():
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    return TestClient(app)
+
+
+@pytest.fixture
+def db():
+    from app.database import SessionLocal
+
+    with SessionLocal() as session:
+        yield session
