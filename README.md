@@ -1,74 +1,137 @@
 # LedgerForge
 
-The payroll, accounting and employee data engine behind **Aura Workforce** (Growmar, Python track).
-It serves one fictional client, **Zenith Nova Technologies** (745 people on record). *All names and data are fictional and for training only.*
+The payroll, accounting, and employee data engine behind **Aura Workforce** (Growmar, Python track).
 
-**Phase 1 status (Tasks 1 to 5):** project setup, company data model with migrations, one-command data loader,
-employee and team API, effective-dated salary history. 56 automated tests.
+It serves one fictional client, **Zenith Nova Technologies**, with 745 people on record. All names and data are fictional and for training only.
+
+**Phase 1 status (Tasks 1 to 5):** Project setup, company data model with migrations, one-command data loader, employee and team API, and effective-dated salary history. Includes 56 automated tests.
 
 ## Run this project in 10 steps
 
+### 1. Install prerequisites
+
+Install Python 3.11 or newer and Git.
+
+### 2. Get the code
+
 ```bash
-# 1. Install Python 3.11 or newer and Git
-# 2. Get the code
 git clone https://github.com/nayanamp03/ledgerforge.git
 cd ledgerforge
-# 3. Create a virtual environment
+```
+
+### 3. Create a virtual environment
+
+```bash
 python -m venv .venv
-# 4. Activate it   (Windows PowerShell: .venv\Scripts\Activate.ps1)
+```
+
+### 4. Activate the virtual environment
+
+**Windows PowerShell:**
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+**Linux/macOS:**
+
+```bash
 source .venv/bin/activate
-# 5. Install the libraries
-pip install -r requirements.txt
-# 6. Create your settings file   (Windows: copy .env.example .env)
+```
+
+### 5. Install the libraries
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### 6. Create your settings file
+
+**Windows PowerShell:**
+
+```powershell
+Copy-Item .env.example .env
+```
+
+**Linux/macOS:**
+
+```bash
 cp .env.example .env
-# 7. Build the database tables (Alembic migrations)
+```
+
+### 7. Build the database tables
+
+```bash
 alembic upgrade head
-# 8. Load the whole company with one command (safe to run again)
+```
+
+### 8. Load the example company data
+
+```bash
 python -m scripts.seed_example
-# 9. Start the API, then open http://127.0.0.1:8000/docs
+```
+
+### 9. Start the API
+
+```bash
 uvicorn app.main:app --reload
-# 10. Run the tests
+```
+
+Open the interactive API documentation at http://127.0.0.1:8000/docs.
+
+### 10. Run the tests
+
+Open a second terminal in the project directory, activate the virtual environment, and run:
+
+```bash
 pytest
 ```
 
-The data files for Phase 1 are already in `data/`. SQLite is used by default, so nothing else has to be installed.
-Switch to PostgreSQL later by changing `DATABASE_URL` in `.env` (see `docker-compose.dev.yml`).
+The data files for Phase 1 are already in `data/`. SQLite is used by default, so no separate database server is required. PostgreSQL configuration is available through `DATABASE_URL` in `.env` and `docker-compose.dev.yml`.
 
-## What you can do (open `/docs` for the interactive page)
+## What you can do
+
+Open `/docs` to explore the interactive API.
 
 | Area | Endpoints |
 |---|---|
 | System | `GET /health` |
-| Departments | `GET /departments`, `GET /departments/{id}`, `GET /departments/{id}/members?on=2025-06-30` (who was in a department on a date) |
-| Employees | `GET /employees` (search `q`, `department_id`, `employment_status`, `include_exited`, `page`, `page_size`), `GET/PATCH/DELETE /employees/{id}`, `POST /employees` |
-| Teams | `GET /employees/{id}/team` (direct reports; `include_exited=true` to include people who left) |
-| Salary | `GET /employees/{id}/salary?on=2025-12-31` (pay valid on a date), `GET /employees/{id}/salary/revisions` (history), `POST /employees/{id}/salary/revisions` (record a raise) |
+| Departments | `GET /departments`, `GET /departments/{id}`, `GET /departments/{id}/members?on=2025-06-30` |
+| Employees | `GET /employees` with search and filters; `GET/PATCH/DELETE /employees/{id}`; `POST /employees` |
+| Teams | `GET /employees/{id}/team` for direct reports |
+| Salary | `GET /employees/{id}/salary?on=2025-12-31`, `GET /employees/{id}/salary/revisions`, `POST /employees/{id}/salary/revisions` |
 
-Errors: unknown id gives **404**, bad input gives **422**, a conflict (duplicate e-mail, backdated raise, already left) gives **409**.
+Supported employee filters include `q`, `department_id`, `employment_status`, `include_exited`, `page`, and `page_size`.
+
+Errors: unknown IDs return **404**, invalid input returns **422**, and conflicts such as duplicate email addresses, backdated raises, or already-exited employees return **409**.
 
 ## Project layout
 
-```
-app/            models.py (tables) · schemas.py (input/output shapes) · routers/ (endpoints) · services/ (business rules)
-alembic/        numbered database migrations (0001 org model, 0002 salary model)
-scripts/        seed.py = the one-command loader
-data/           the CSV files the loader reads
-tests/          56 tests; each test gets its own fresh seeded database
-docs/           ER diagram, design notes, evidence outputs
+```text
+app/            Application models, schemas, routers, and services
+alembic/        Database migration scripts
+scripts/        Data-loading scripts
+data/           CSV files used by the loader
+tests/          Automated tests using fresh seeded databases
+docs/           ER diagram, design notes, and evidence outputs
 ```
 
 ## How I verified it works
 
-* `pytest`: 56 tests, including boundary dates (day before / day of a raise) and the whole dataset's salary rules.
-* The loader prints a CSV-vs-database row count table and 4 integrity checks on every run; a failed load rolls back completely.
-* `python verify_ledgerforge.py checks` (from the course kit) on the official data: 5/5 pass.
-* Our salary rules reproduce all 2,459 revisions of the dataset exactly.
+- `pytest`: 56 tests passed, including boundary-date checks and salary rules.
+- The data loader reports CSV-versus-database row counts and integrity checks.
+- The project evidence folder contains test output and seed-run records.
+- Salary history validation covers 2,459 salary revisions.
 
 ## Rules I follow
 
-Never commit `.env`. One branch per task (`lf-02-employee-model`). A test for every endpoint. Money is `Decimal`, never `float`.
+- Never commit `.env`.
+- Use separate branches for individual tasks when required.
+- Write tests for API endpoints.
+- Represent money with `Decimal`, never `float`.
 
 ## Limitations and next steps
 
-No login yet (JWT and roles come in Task 13), so every endpoint is open and `date_of_birth` is simply never returned.
-Attendance, leave and the payroll engine start in Phase 2.
+Authentication is not implemented yet; JWT and roles are planned for Task 13. API endpoints are currently open, and `date_of_birth` is not returned.
+
+Attendance, leave, and the payroll engine are planned for Phase 2.
