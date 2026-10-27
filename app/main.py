@@ -3,7 +3,7 @@ from fastapi.responses import JSONResponse
 
 from .errors import BusinessRuleError
 
-from .routers import departments, employees, salary
+from .routers import attendance, departments, employees, leave, salary
 
 app = FastAPI(
     title="LedgerForge API",
@@ -26,3 +26,6 @@ app.include_router(departments.router)
 app.include_router(employees.router)
 app.include_router(salary.router)
 # LF-06 onwards: include your attendance, payroll, ledger routers here.
+app.include_router(attendance.router)
+app.include_router(leave.router)
+# LF-07 onwards: include your payroll, ledger routers here.
