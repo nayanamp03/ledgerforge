@@ -167,6 +167,11 @@ These rows have a check-in but no check-out, and hours_worked is empty (NULL).
   (The official data follows this on every non-maternity request.)
 - Approving reduces the balance. A request is rejected if the balance is too low.
 - LOP leave is unpaid and has no balance, so it is never rejected for balance.
+- Maternity leave (ML) counts every weekday, holidays included (26 weeks = 130 weekdays).
+- CL, SL and EL balances are a snapshot of one financial year (FY2026-27); a request must fall inside it.
+- ML and BL are checked against the quota in leave_types; LOP has no limit.
+- Overlapping Pending/Approved requests are refused (409); nobody can decide their own request.
+- The pending_days column is left as loaded; approval changes only the used and balance columns.
 
 ### Half-day leave (design sketch, not built)
 - Add a day_part column to leave_requests: FULL, FIRST_HALF or SECOND_HALF.
