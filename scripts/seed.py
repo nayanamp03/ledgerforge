@@ -21,9 +21,14 @@ from sqlalchemy import Date, Integer, Numeric, bindparam, delete, func, insert, 
 from app.config import settings
 from app.database import SessionLocal
 from app.models import (
+    Attendance,
     Department,
     Employee,
     EmployeeAssignment,
+    Holiday,
+    LeaveBalance,
+    LeaveRequest,
+    LeaveType,
     Role,
     SalaryComponent,
     SalaryRevision,
@@ -32,6 +37,15 @@ from app.models import (
 from app.services.salary import find_salary_date_problems
 
 # Parents before children. (Role needs Department, Employee needs Department + Role, ...)
+# LOAD_ORDER = [
+#     (Department, "departments"),
+#     (Role, "roles"),
+#     (Employee, "employees"),
+#     (EmployeeAssignment, "employee_assignments"),
+#     (SalaryComponent, "salary_components"),
+#     (SalaryRevision, "salary_revisions"),
+#     (SalaryStructure, "salary_structures"),
+# ]
 LOAD_ORDER = [
     (Department, "departments"),
     (Role, "roles"),
@@ -40,6 +54,11 @@ LOAD_ORDER = [
     (SalaryComponent, "salary_components"),
     (SalaryRevision, "salary_revisions"),
     (SalaryStructure, "salary_structures"),
+    (LeaveType, "leave_types"),
+    (Holiday, "holidays"),
+    (LeaveRequest, "leave_requests"),
+    (LeaveBalance, "leave_balances"),
+    (Attendance, "attendance"),  # biggest table (150,000+ rows) last
 ]
 CHUNK = 2000
 
