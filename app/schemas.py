@@ -174,3 +174,80 @@ class RevisionIn(BaseModel):
 class RevisionCreated(BaseModel):
     revision: RevisionOut
     structure: StructureOut
+
+# ======================================================================== Task 6: attendance and leave
+class AttendanceOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    attendance_id: str
+    employee_id: str
+    attendance_date: date
+    weekday: str
+    status: str
+    leave_type_code: str | None
+    check_in: str | None
+    check_out: str | None
+    hours_worked: Decimal | None  # empty when the check-out is missing
+    overtime_hours: Decimal
+    late_flag: str
+    source: str
+    data_quality_flag: str | None
+
+
+class MonthlySummaryOut(BaseModel):
+    employee_id: str
+    month: str
+    working_days: int  # weekdays minus company holidays
+    days_recorded: int  # attendance rows that exist for the month
+    present_days: Decimal  # office + work from home + half days counted as 0.5
+    wfh_days: Decimal  # the work-from-home part of present_days
+    paid_leave_days: Decimal
+    lop_days: Decimal  # loss-of-pay days (Task 7 turns these into a deduction)
+    half_days: int
+    late_days: int
+    overtime_hours: Decimal
+    missing_checkout_days: int  # days counted as present although the check-out is missing
+
+
+class LeaveApplyIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    employee_id: str = Field(max_length=12)
+    leave_type_code: str = Field(max_length=10, description="CL, SL, EL, ML, BL or LOP")
+    start_date: date
+    end_date: date
+    reason: str | None = Field(default=None, max_length=100)
+
+
+class LeaveDecisionIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    approver_id: str = Field(max_length=12, description="The employee who decides (not the requester)")
+
+
+class LeaveRequestOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    leave_request_id: str
+    employee_id: str
+    leave_type_code: str
+    start_date: date
+    end_date: date
+    days: Decimal  # working days only
+    reason: str | None
+    status: str
+    applied_on: date
+    approver_id: str | None
+    decided_on: date | None
+
+
+class LeaveBalanceOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    employee_id: str
+    as_of_date: date
+    financial_year: str
+    cl_entitlement: Decimal
+    cl_used: Decimal
+    cl_balance: Decimal
+    sl_entitlement: Decimal
+    sl_used: Decimal
+    sl_balance: Decimal
+    el_used_fy: Decimal
+    el_balance: Decimal
+    pending_days: Decimal    
