@@ -6,6 +6,8 @@ It serves one fictional client, **Zenith Nova Technologies**, with 745 people on
 
 **Phase 1 status (Tasks 1 to 5):** Project setup, company data model with migrations, one-command data loader, employee and team API, and effective-dated salary history. Includes 56 automated tests.
 
+**Phase 2 status:** Task 6 (attendance and leave) is done: working-day rules, monthly attendance summary, leave apply/approve/reject with balances, and 119 automated tests in total. Tasks 7 to 10 (payroll engine, payslips, ledger, invoices) are next.
+
 ## Run this project in 10 steps
 
 ### 1. Install prerequisites
@@ -100,6 +102,8 @@ Open `/docs` to explore the interactive API.
 | Employees | `GET /employees` with search and filters; `GET/PATCH/DELETE /employees/{id}`; `POST /employees` |
 | Teams | `GET /employees/{id}/team` for direct reports |
 | Salary | `GET /employees/{id}/salary?on=2025-12-31`, `GET /employees/{id}/salary/revisions`, `POST /employees/{id}/salary/revisions` |
+| Attendance | `GET /employees/{id}/attendance?month=2026-03` (day by day), `GET /employees/{id}/attendance/summary?month=2026-03` (monthly numbers) |
+| Leave | `POST /leave-requests`, `GET /leave-requests` (filters `employee_id`, `status`), `GET /leave-requests/{id}`, `POST /leave-requests/{id}/approve`, `POST /leave-requests/{id}/reject`, `GET /employees/{id}/leave-balance` |
 
 Supported employee filters include `q`, `department_id`, `employment_status`, `include_exited`, `page`, and `page_size`.
 
@@ -118,7 +122,9 @@ docs/           ER diagram, design notes, and evidence outputs
 
 ## How I verified it works
 
-- `pytest`: 56 tests passed, including boundary-date checks and salary rules.
+- `pytest`: 119 tests pass: 56 from Phase 1 (boundary-date and salary rules) plus attendance, working-day and leave tests (`docs/evidence/pytest_task6_final.txt`).
+- Task 6: the monthly summary equals a hand count for 3 employee-months (24 comparisons, `docs/evidence/hand_count_table.md`); day counting reproduces the `days` column of all 3,441 leave requests in the data.
+- The full loader (12 tables, 150,155 attendance rows) runs in about 11 seconds (`docs/evidence/seed_task6_final.txt`).
 - The data loader reports CSV-versus-database row counts and integrity checks.
 - The project evidence folder contains test output and seed-run records.
 - Salary history validation covers 2,459 salary revisions.
@@ -134,7 +140,7 @@ docs/           ER diagram, design notes, and evidence outputs
 
 Authentication is not implemented yet; JWT and roles are planned for Task 13. API endpoints are currently open, and `date_of_birth` is not returned.
 
-Attendance, leave, and the payroll engine are planned for Phase 2.
+Attendance and leave are done (Task 6). The payroll engine, payslips, ledger and invoices are the rest of Phase 2. Approving leave changes only the used and balance columns of `leave_balances`; the `pending_days` column is left as loaded, and approval is open to any other employee until roles exist (Task 13). The loader reloads every table, so leave approved through the API is reset by the next seed run.
 
 
 ## Attendance and leave rules (Task 6)

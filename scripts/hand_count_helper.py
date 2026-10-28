@@ -1,9 +1,3 @@
-"""Helper for the Task 6 hand-count. It shows RAW rows from attendance.csv. It never adds anything up:
-the counting is yours.
-
-    python -m scripts.hand_count_helper find
-    python -m scripts.hand_count_helper show EMP-0123 2025-09
-"""
 from __future__ import annotations
 
 import sys
