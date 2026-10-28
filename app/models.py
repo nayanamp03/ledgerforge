@@ -140,3 +140,94 @@ class SalaryStructure(Base):
     revision_id: Mapped[str] = mapped_column(ForeignKey("salary_revisions.revision_id"), index=True)
 
     __table_args__ = (Index("ix_structures_employee_dates", "employee_id", "effective_from", "effective_to"),)
+
+
+    # ---------------------------------------------------------------------------
+# Task 6 (LF-06): attendance and leave
+# ---------------------------------------------------------------------------
+class LeaveType(Base):
+    """Reference data: CL, SL, EL, ML, BL, LOP."""
+
+    __tablename__ = "leave_types"
+    leave_type_code: Mapped[str] = mapped_column(String(10), primary_key=True)
+    leave_type_name: Mapped[str] = mapped_column(String(60))
+    pay_type: Mapped[str] = mapped_column(String(10))  # Paid / Unpaid
+    annual_quota_days: Mapped[int] = mapped_column(Integer)
+    prorated_for_joiners: Mapped[str] = mapped_column(String(1))
+    carry_forward_allowed: Mapped[str] = mapped_column(String(1))
+    max_carry_forward_days: Mapped[int] = mapped_column(Integer)
+    policy_note: Mapped[str | None] = mapped_column(String(200), nullable=True)
+
+
+class Holiday(Base):
+    """Company holidays. Together with weekends they decide which days count as working days."""
+
+    __tablename__ = "holidays"
+    holiday_date: Mapped[date] = mapped_column(Date, primary_key=True)
+    holiday_name: Mapped[str] = mapped_column(String(100))
+    holiday_type: Mapped[str] = mapped_column(String(20))
+    weekday: Mapped[str] = mapped_column(String(10))
+    falls_on_weekend: Mapped[str] = mapped_column(String(1))
+    calendar_note: Mapped[str | None] = mapped_column(String(200), nullable=True)
+
+
+class Attendance(Base):
+    """One row per employee per working day (150,000+ rows)."""
+
+    __tablename__ = "attendance"
+    attendance_id: Mapped[str] = mapped_column(String(12), primary_key=True)
+    employee_id: Mapped[str] = mapped_column(ForeignKey("employees.employee_id"))
+    attendance_date: Mapped[date] = mapped_column(Date)
+    weekday: Mapped[str] = mapped_column(String(3))
+    status: Mapped[str] = mapped_column(String(20))  # PRESENT, WFH, PAID_LEAVE, ABSENT_LOP, HALF_DAY_UNPAID, UNPAID_LEAVE
+    leave_type_code: Mapped[str | None] = mapped_column(ForeignKey("leave_types.leave_type_code"), nullable=True)
+    check_in: Mapped[str | None] = mapped_column(String(5), nullable=True)  # "HH:MM"; empty on leave and absent days
+    check_out: Mapped[str | None] = mapped_column(String(5), nullable=True)  # also empty on MISSING_CHECKOUT rows
+    hours_worked: Mapped[Decimal | None] = mapped_column(Numeric(5, 2), nullable=True)  # NULL when MISSING_CHECKOUT
+    overtime_hours: Mapped[Decimal] = mapped_column(Numeric(4, 1))
+    late_flag: Mapped[str] = mapped_column(String(1))
+    source: Mapped[str] = mapped_column(String(20))
+    data_quality_flag: Mapped[str | None] = mapped_column(String(20), nullable=True)  # NULL = clean row
+    department_id: Mapped[str] = mapped_column(ForeignKey("departments.department_id"))
+
+    __table_args__ = (
+        Index("ix_attendance_employee_date", "employee_id", "attendance_date", unique=True),
+        Index("ix_attendance_date", "attendance_date"),
+    )
+
+
+class LeaveRequest(Base):
+    """A request moves Pending -> Approved or Rejected (or Cancelled)."""
+
+    __tablename__ = "leave_requests"
+    leave_request_id: Mapped[str] = mapped_column(String(12), primary_key=True)
+    employee_id: Mapped[str] = mapped_column(ForeignKey("employees.employee_id"))
+    leave_type_code: Mapped[str] = mapped_column(ForeignKey("leave_types.leave_type_code"))
+    start_date: Mapped[date] = mapped_column(Date)
+    end_date: Mapped[date] = mapped_column(Date)
+    days: Mapped[Decimal] = mapped_column(Numeric(5, 1))  # working days only; Numeric so a half day (0.5) fits later
+    reason: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    status: Mapped[str] = mapped_column(String(12))  # Pending / Approved / Rejected / Cancelled
+    applied_on: Mapped[date] = mapped_column(Date)
+    approver_id: Mapped[str | None] = mapped_column(ForeignKey("employees.employee_id"), nullable=True)
+    decided_on: Mapped[date | None] = mapped_column(Date, nullable=True)  # NULL while Pending
+
+    __table_args__ = (Index("ix_leave_requests_employee_dates", "employee_id", "start_date", "end_date"),)
+
+
+class LeaveBalance(Base):
+    """Snapshot of each employee's CL / SL / EL balance (one row per employee, as of as_of_date)."""
+
+    __tablename__ = "leave_balances"
+    employee_id: Mapped[str] = mapped_column(ForeignKey("employees.employee_id"), primary_key=True)
+    as_of_date: Mapped[date] = mapped_column(Date)
+    financial_year: Mapped[str] = mapped_column(String(10))
+    cl_entitlement: Mapped[Decimal] = mapped_column(Numeric(6, 1))
+    cl_used: Mapped[Decimal] = mapped_column(Numeric(6, 1))
+    cl_balance: Mapped[Decimal] = mapped_column(Numeric(6, 1))
+    sl_entitlement: Mapped[Decimal] = mapped_column(Numeric(6, 1))
+    sl_used: Mapped[Decimal] = mapped_column(Numeric(6, 1))
+    sl_balance: Mapped[Decimal] = mapped_column(Numeric(6, 1))
+    el_used_fy: Mapped[Decimal] = mapped_column(Numeric(6, 1))
+    el_balance: Mapped[Decimal] = mapped_column(Numeric(6, 1))
+    pending_days: Mapped[Decimal] = mapped_column(Numeric(6, 1))
