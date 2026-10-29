@@ -103,7 +103,11 @@ Open `/docs` to explore the interactive API.
 | Teams | `GET /employees/{id}/team` for direct reports |
 | Salary | `GET /employees/{id}/salary?on=2025-12-31`, `GET /employees/{id}/salary/revisions`, `POST /employees/{id}/salary/revisions` |
 | Attendance | `GET /employees/{id}/attendance?month=2026-03` (day by day), `GET /employees/{id}/attendance/summary?month=2026-03` (monthly numbers) |
+| Payroll (HR only) | `GET /payroll/runs`, `GET /payroll/runs/{run_id}/summary` (engine totals vs official totals), `GET /payroll/{employee_id}/{run_id}` (every figure plus a step-by-step explanation) |
+| Payslips | `GET /payslips/{employee_id}/{run_id}` (data), `GET /payslips/{employee_id}/{run_id}/pdf` (PDF). Only the owner or HR |
 | Leave | `POST /leave-requests`, `GET /leave-requests` (filters `employee_id`, `status`), `GET /leave-requests/{id}`, `POST /leave-requests/{id}/approve`, `POST /leave-requests/{id}/reject`, `GET /employees/{id}/leave-balance` |
+
+**Who is calling (temporary):** payroll and payslip endpoints read two headers, `X-Role` (EMPLOYEE, HR or ADMIN) and `X-Employee-Id` (needed for EMPLOYEE). This is a stand-in for login so the ownership rule can be tested; it is NOT secure, and Task 13 replaces it with a signed token.
 
 Supported employee filters include `q`, `department_id`, `employment_status`, `include_exited`, `page`, and `page_size`.
 
@@ -136,9 +140,44 @@ docs/           ER diagram, design notes, and evidence outputs
 - Write tests for API endpoints.
 - Represent money with `Decimal`, never `float`.
 
+## Payroll engine rules (Task 7)
+
+`calculate_employee_month()` in `app/services/payroll.py` is a pure function: same input, same output, no database, no clock.
+`app/services/payroll_run.py` gathers its inputs (Task 5 salary structures, Task 6 attendance summary, approved adjustments).
+Rates are read from `statutory_rates`, `tax_slabs` and `tax_parameters`, never typed into the code. Money is `Decimal`, rounded half-up to 2 places.
+
+1. **Payable days** = days employed in the month minus loss-of-pay (LOP) days. LOP is charged per **calendar** day; a half-day unpaid is 0.5.
+2. **Earned pay**: each fixed component (basic, HRA, conveyance, medical, special) x payable days / calendar days, **each rounded on its own, then added up**.
+3. **Overtime**: only for overtime-eligible roles. Hours (maximum 50) x (monthly fixed gross / 208) x 2.
+4. **Variable pay** (bonus, incentive, spot award) and **other deductions** (loans, advances) are **inputs, not calculated**. No data file says how those amounts are decided, so HR approves them each month (table `payroll_adjustments`).
+5. **Gross pay** = earned pay + overtime + variable pay.
+6. **PF** = 12% of earned basic, basic capped at 15,000; the employer pays the same. Fixed-term contract staff (`pf_applicable = N`) pay no PF and no ESI.
+7. **ESI** = only when the monthly fixed gross is 21,000 or less: employee 0.75%, employer 3.25% of gross pay.
+8. **Professional tax** = 200 a month when gross pay is 25,000 or more.
+9. **TDS (income tax)**: tax on the year's fixed pay (12 x monthly fixed gross minus the 75,000 standard deduction) through the slabs, plus 4% cess; nothing up to the rebate limit, with marginal relief just above it. Divide by 12, reduce for LOP days, then add the extra tax caused by variable pay (taxed at the top slab it reaches). The two parts are rounded separately.
+10. **Total deductions** = PF + ESI + professional tax + TDS + other deductions. **Net pay** = gross - total deductions. **Employer cost** = gross + employer PF + employer ESI.
+
+Run it for every month and compare with the official answer key:
+
+```bash
+python -m scripts.run_payroll        # writes docs/evidence/my_payroll.csv and docs/evidence/payroll_mismatch_log.md
+python verify_ledgerforge.py payroll docs\evidence\my_payroll.csv      # from the kit's 04_Validation_Vault folder
+```
+
+Result: **7,340 of 7,340 rows match to the paisa on all 25 figures.** The engine never reads the answer key (`payroll_items`);
+a test deletes it and checks the engine still gives the same answers. See `docs/evidence/payroll_mismatch_log.md`.
+
+## Payslip (Task 8)
+
+* `GET /payslips/{employee_id}/{run_id}` returns the payslip as data; `.../pdf` returns a one-page A4 PDF built with ReportLab.
+* The figures come from the payroll engine when the payslip is requested, never from copied data, so the PDF and the engine cannot disagree.
+* Money is shown the Indian way: `1,23,456.00`. Net pay is the biggest number on the page.
+* Only the owner or HR may fetch a payslip (a stranger gets 403; no figures are leaked in the refusal; nobody identified gets 401).
+* Tests compare three payslips (data and PDF text) with the official payroll items.
+
 ## Limitations and next steps
 
-Authentication is not implemented yet; JWT and roles are planned for Task 13. API endpoints are currently open, and `date_of_birth` is not returned.
+Real authentication is not implemented yet (JWT and roles are planned for Task 13); a header-based stand-in protects payroll and payslips for now. API endpoints are currently open, and `date_of_birth` is not returned.
 
 Attendance and leave are done (Task 6). The payroll engine, payslips, ledger and invoices are the rest of Phase 2. Approving leave changes only the used and balance columns of `leave_balances`; the `pending_days` column is left as loaded, and approval is open to any other employee until roles exist (Task 13). The loader reloads every table, so leave approved through the API is reset by the next seed run.
 

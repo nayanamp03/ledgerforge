@@ -250,4 +250,111 @@ class LeaveBalanceOut(BaseModel):
     sl_balance: Decimal
     el_used_fy: Decimal
     el_balance: Decimal
-    pending_days: Decimal    
+    pending_days: Decimal
+
+
+# ======================================================================== Task 7: payroll engine
+class PayrollResultOut(BaseModel):
+    """Every number a payslip needs, as calculated by the engine for one employee and one month."""
+
+    run_id: str
+    employee_id: str
+    period_start: date
+    period_end: date
+    calendar_days: int
+    days_employed: int
+    lop_days: Decimal
+    payable_days: Decimal
+    monthly_fixed_gross: Decimal
+    basic: Decimal
+    hra: Decimal
+    conveyance: Decimal
+    medical: Decimal
+    special_allowance: Decimal
+    earned_fixed_pay: Decimal
+    overtime_hours_paid: Decimal
+    overtime_pay: Decimal
+    variable_pay: Decimal
+    gross_pay: Decimal
+    pf_employee: Decimal
+    esi_employee: Decimal
+    professional_tax: Decimal
+    tds: Decimal
+    other_deductions: Decimal
+    total_deductions: Decimal
+    net_pay: Decimal
+    pf_employer: Decimal
+    esi_employer: Decimal
+    employer_cost: Decimal
+    explanation: list[str]
+
+
+class PayrollRunListItem(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    run_id: str
+    period_start: date
+    period_end: date
+    pay_date: date | None = None
+    status: str
+    employees_paid: int
+
+
+class PayrollRunSummaryOut(BaseModel):
+    """The engine's totals for a whole run next to the official totals."""
+
+    run_id: str
+    employees: int
+    official_employees: int
+    gross_pay: Decimal
+    official_gross_pay: Decimal
+    total_deductions: Decimal
+    official_total_deductions: Decimal
+    net_pay: Decimal
+    official_net_pay: Decimal
+    employer_cost: Decimal
+    official_employer_cost: Decimal
+    matches_official: bool
+
+
+# ======================================================================== Task 8: payslip
+class PayslipLineOut(BaseModel):
+    label: str
+    amount: Decimal
+    amount_display: str  # Indian grouping, e.g. 1,23,456.00
+
+
+class PayslipEmployeeOut(BaseModel):
+    employee_id: str
+    name: str
+    department: str
+    role_title: str
+    hire_date: date
+    work_location: str | None = None
+
+
+class PayslipDaysOut(BaseModel):
+    calendar_days: int
+    days_employed: int
+    lop_days: Decimal
+    payable_days: Decimal
+
+
+class PayslipOut(BaseModel):
+    company: str
+    run_id: str
+    period_label: str
+    period_start: date
+    period_end: date
+    pay_date: date | None = None
+    employee: PayslipEmployeeOut
+    days: PayslipDaysOut
+    earnings: list[PayslipLineOut]
+    deductions: list[PayslipLineOut]
+    gross_pay: Decimal
+    gross_pay_display: str
+    total_deductions: Decimal
+    total_deductions_display: str
+    net_pay: Decimal
+    net_pay_display: str
+    employer_contributions: list[PayslipLineOut]
+    calculation_steps: list[str]

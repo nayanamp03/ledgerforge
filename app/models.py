@@ -231,3 +231,119 @@ class LeaveBalance(Base):
     el_used_fy: Mapped[Decimal] = mapped_column(Numeric(6, 1))
     el_balance: Mapped[Decimal] = mapped_column(Numeric(6, 1))
     pending_days: Mapped[Decimal] = mapped_column(Numeric(6, 1))
+
+
+# ---------------------------------------------------------------------------
+# Task 7 (LF-07): payroll rules, runs, the official answer key and the monthly inputs
+# ---------------------------------------------------------------------------
+class StatutoryRate(Base):
+    """PF, ESI, professional tax and overtime parameters (reference data)."""
+
+    __tablename__ = "statutory_rates"
+    parameter: Mapped[str] = mapped_column(String(40), primary_key=True)
+    value: Mapped[Decimal] = mapped_column(Numeric(14, 4))
+    unit: Mapped[str] = mapped_column(String(40))
+    note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    effective_from: Mapped[date] = mapped_column(Date)
+
+
+class TaxSlab(Base):
+    """Sample income-tax slabs by financial year (reference data)."""
+
+    __tablename__ = "tax_slabs"
+    slab_id: Mapped[str] = mapped_column(String(10), primary_key=True)
+    regime: Mapped[str] = mapped_column(String(10))
+    financial_year: Mapped[str] = mapped_column(String(10), index=True)
+    income_from: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    income_to: Mapped[Decimal | None] = mapped_column(Numeric(14, 2), nullable=True)  # NULL = no upper limit
+    rate_percent: Mapped[Decimal] = mapped_column(Numeric(5, 2))
+    effective_from: Mapped[date] = mapped_column(Date)
+    note: Mapped[str | None] = mapped_column(String(200), nullable=True)
+
+
+class TaxParameter(Base):
+    """Standard deduction, rebate threshold and cess used by the TDS rule."""
+
+    __tablename__ = "tax_parameters"
+    parameter: Mapped[str] = mapped_column(String(40), primary_key=True)
+    value: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+
+
+class PayrollRun(Base):
+    """One monthly payroll run (the official header row)."""
+
+    __tablename__ = "payroll_runs"
+    run_id: Mapped[str] = mapped_column(String(12), primary_key=True)
+    period_start: Mapped[date] = mapped_column(Date)
+    period_end: Mapped[date] = mapped_column(Date)
+    pay_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    employees_paid: Mapped[int] = mapped_column(Integer)
+    total_gross: Mapped[Decimal] = mapped_column(Numeric(16, 2))
+    total_deductions: Mapped[Decimal] = mapped_column(Numeric(16, 2))
+    total_net: Mapped[Decimal] = mapped_column(Numeric(16, 2))
+    total_employer_contributions: Mapped[Decimal] = mapped_column(Numeric(16, 2))
+    total_employer_cost: Mapped[Decimal] = mapped_column(Numeric(16, 2))
+    status: Mapped[str] = mapped_column(String(30))
+    run_by: Mapped[str | None] = mapped_column(String(12), nullable=True)
+    approved_by: Mapped[str | None] = mapped_column(String(12), nullable=True)
+    created_at: Mapped[str | None] = mapped_column(String(19), nullable=True)  # "2025-04-29 10:00:00"
+    approved_at: Mapped[str | None] = mapped_column(String(19), nullable=True)
+    idempotency_key: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    journal_entry_id: Mapped[str | None] = mapped_column(String(12), nullable=True)  # links to the ledger in Task 9
+    calculation_version: Mapped[str | None] = mapped_column(String(30), nullable=True)
+
+
+class PayrollItem(Base):
+    """The OFFICIAL answer key: one row per employee per month. The engine never reads this table to
+    calculate pay; it is only used to compare the engine's output (Task 7) and to test it."""
+
+    __tablename__ = "payroll_items"
+    payroll_item_id: Mapped[str] = mapped_column(String(12), primary_key=True)
+    run_id: Mapped[str] = mapped_column(ForeignKey("payroll_runs.run_id"), index=True)
+    employee_id: Mapped[str] = mapped_column(ForeignKey("employees.employee_id"), index=True)
+    period_start: Mapped[date] = mapped_column(Date)
+    period_end: Mapped[date] = mapped_column(Date)
+    department_id: Mapped[str] = mapped_column(ForeignKey("departments.department_id"))
+    role_id: Mapped[str] = mapped_column(ForeignKey("roles.role_id"))
+    calendar_days: Mapped[int] = mapped_column(Integer)
+    days_employed: Mapped[int] = mapped_column(Integer)
+    lop_days: Mapped[Decimal] = mapped_column(Numeric(5, 1))
+    payable_days: Mapped[Decimal] = mapped_column(Numeric(5, 1))
+    monthly_fixed_gross: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    basic: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    hra: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    conveyance: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    medical: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    special_allowance: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    earned_fixed_pay: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    overtime_hours_paid: Mapped[Decimal] = mapped_column(Numeric(6, 1))
+    overtime_pay: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    variable_pay: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    variable_pay_type: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    gross_pay: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    pf_employee: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    esi_employee: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    professional_tax: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    tds: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    other_deductions: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    total_deductions: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    net_pay: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    pf_employer: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    esi_employer: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    employer_cost: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    calculation_note: Mapped[str | None] = mapped_column(String(200), nullable=True)
+
+    __table_args__ = (Index("ix_payroll_items_run_employee", "run_id", "employee_id", unique=True),)
+
+
+class PayrollAdjustment(Base):
+    """INPUTS the engine cannot calculate: bonuses, incentives, spot awards and other deductions (loans, advances).
+    HR approves them each month; the engine takes them as given. Loaded from the variable-pay columns of payroll_items.csv."""
+
+    __tablename__ = "payroll_adjustments"
+    employee_id: Mapped[str] = mapped_column(ForeignKey("employees.employee_id"), primary_key=True)
+    run_id: Mapped[str] = mapped_column(ForeignKey("payroll_runs.run_id"), primary_key=True)
+    variable_pay: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    variable_pay_type: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    other_deductions: Mapped[Decimal] = mapped_column(Numeric(14, 2))
