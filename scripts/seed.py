@@ -29,10 +29,16 @@ from app.models import (
     LeaveBalance,
     LeaveRequest,
     LeaveType,
+    PayrollAdjustment,
+    PayrollItem,
+    PayrollRun,
     Role,
     SalaryComponent,
     SalaryRevision,
     SalaryStructure,
+    StatutoryRate,
+    TaxParameter,
+    TaxSlab,
 )
 from app.services.salary import find_salary_date_problems
 
@@ -58,7 +64,13 @@ LOAD_ORDER = [
     (Holiday, "holidays"),
     (LeaveRequest, "leave_requests"),
     (LeaveBalance, "leave_balances"),
-    (Attendance, "attendance"),  # biggest table (150,000+ rows) last
+    (Attendance, "attendance"),  # biggest table (150,000+ rows)
+    (StatutoryRate, "statutory_rates"),
+    (TaxSlab, "tax_slabs"),
+    (TaxParameter, "tax_parameters"),
+    (PayrollRun, "payroll_runs"),
+    (PayrollItem, "payroll_items"),  # the official answer key
+    (PayrollAdjustment, "payroll_items"),  # same CSV: the inputs (bonus, other deductions) the engine cannot calculate
 ]
 CHUNK = 2000
 
@@ -116,14 +128,14 @@ def integrity_checks(db) -> list[tuple[str, bool, str]]:
 
 def run(data_dir: str | Path | None = None, verbose: bool = True) -> dict[str, int]:
     data_dir = Path(data_dir or settings.data_dir)
-    loaded: dict[str, list[dict]] = {name: read_table(model, name, data_dir) for model, name in LOAD_ORDER}
+    loaded: dict[str, list[dict]] = {model.__tablename__: read_table(model, name, data_dir) for model, name in LOAD_ORDER}
 
     with SessionLocal.begin() as db:  # one transaction: commit at the end, rollback on any error
         for model, _ in reversed(LOAD_ORDER):  # clear children first
             db.execute(delete(model))
 
-        for model, name in LOAD_ORDER:  # load parents first
-            rows = loaded[name]
+        for model, _csv in LOAD_ORDER:  # load parents first
+            rows = loaded[model.__tablename__]
             if model is Employee:
                 # employees.manager_id points at another employee who may come LATER in the file.
                 # So: insert everyone without a manager, then fill the managers in.
@@ -134,12 +146,12 @@ def run(data_dir: str | Path | None = None, verbose: bool = True) -> dict[str, i
             else:
                 _insert(db, model, rows)
 
-        counts = {name: db.scalar(select(func.count()).select_from(model)) for model, name in LOAD_ORDER}
-        expected = {name: len(loaded[name]) for _, name in LOAD_ORDER}
+        counts = {model.__tablename__: db.scalar(select(func.count()).select_from(model)) for model, _csv in LOAD_ORDER}
+        expected = {table: len(rows) for table, rows in loaded.items()}
         wrong = {n: (expected[n], counts[n]) for n in counts if counts[n] != expected[n]}
         if verbose:
             print(f"{'table':<24}{'csv rows':>10}{'db rows':>10}  status")
-            for _, name in LOAD_ORDER:
+            for name in expected:
                 print(f"{name:<24}{expected[name]:>10}{counts[name]:>10}  {'OK' if name not in wrong else 'MISMATCH'}")
         if wrong:
             raise RuntimeError(f"Row counts do not match the CSV files: {wrong}")  # -> rollback
