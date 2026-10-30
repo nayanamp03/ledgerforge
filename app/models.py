@@ -352,4 +352,40 @@ class PayrollItem(Base):
         Index("ix_payroll_items_run_employee", "run_id", "employee_id", unique=True),
         Index("ix_payroll_items_run_id", "run_id"),
     )
+class ChartOfAccount(Base):
+    __tablename__ = "chart_of_accounts"
+
+    account_code: Mapped[str] = mapped_column(String(10), primary_key=True)
+    account_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    account_type: Mapped[str] = mapped_column(String(20), nullable=False)
+    normal_balance: Mapped[str] = mapped_column(String(6), nullable=False)
+    is_active: Mapped[bool] = mapped_column(default=True, nullable=False)
+
+
+class JournalEntry(Base):
+    __tablename__ = "journal_entries"
+
+    entry_id: Mapped[str] = mapped_column(String(20), primary_key=True)
+    entry_date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
+    description: Mapped[str] = mapped_column(String(250), nullable=False)
+    status: Mapped[str] = mapped_column(String(10), nullable=False, default="POSTED")
+    reversal_of_entry_id: Mapped[str | None] = mapped_column(
+        ForeignKey("journal_entries.entry_id"), nullable=True
+    )
+    created_at: Mapped[str | None] = mapped_column(String(19), nullable=True)
+
+
+class JournalLine(Base):
+    __tablename__ = "journal_lines"
+
+    line_id: Mapped[str] = mapped_column(String(24), primary_key=True)
+    entry_id: Mapped[str] = mapped_column(
+        ForeignKey("journal_entries.entry_id"), nullable=False, index=True
+    )
+    account_code: Mapped[str] = mapped_column(
+        ForeignKey("chart_of_accounts.account_code"), nullable=False, index=True
+    )
+    description: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    debit: Mapped[Decimal] = mapped_column(Numeric(16, 2), nullable=False, default=Decimal("0.00"))
+    credit: Mapped[Decimal] = mapped_column(Numeric(16, 2), nullable=False, default=Decimal("0.00"))
 
