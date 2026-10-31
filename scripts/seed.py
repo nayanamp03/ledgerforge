@@ -11,21 +11,28 @@ Needs the tables to exist first:  alembic upgrade head
 from __future__ import annotations
 
 import sys
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
 
 import pandas as pd
-from sqlalchemy import Date, Integer, Numeric, bindparam, delete, func, insert, select, text, update
+from sqlalchemy import Date, DateTime, Integer, Numeric, bindparam, delete, func, insert, select, text, update
 
 from app.config import settings
 from app.database import SessionLocal
 from app.models import (
     Attendance,
+    ChartAccount,
+    Client,
     Department,
     Employee,
     EmployeeAssignment,
     Holiday,
+    Invoice,
+    InvoiceItem,
+    InvoicePayment,
+    JournalEntry,
+    JournalLine,
     LeaveBalance,
     LeaveRequest,
     LeaveType,
@@ -71,7 +78,18 @@ LOAD_ORDER = [
     (PayrollRun, "payroll_runs"),
     (PayrollItem, "payroll_items"),  # the official answer key
     (PayrollAdjustment, "payroll_items"),  # same CSV: the inputs (bonus, other deductions) the engine cannot calculate
+    (ChartAccount, "chart_of_accounts"),  # Task 9: the map of money
+    (Client, "clients"),  # Task 10
+    (Invoice, "invoices"),
+    (InvoiceItem, "invoice_items"),
+    (InvoicePayment, "invoice_payments"),
+    (JournalEntry, "journal_entries"),  # the official ledger
+    (JournalLine, "journal_lines"),
 ]
+# These need data files that may not be in data/ yet. A missing optional file is skipped (and says so);
+# a missing required file is still an error. A child table is skipped when its parent table is.
+OPTIONAL = {"invoices", "invoice_items", "invoice_payments", "journal_entries", "journal_lines"}
+PARENT_OF = {"invoice_items": "invoices", "invoice_payments": "invoices", "journal_lines": "journal_entries"}
 CHUNK = 2000
 
 
@@ -80,6 +98,8 @@ def _coerce(value: str, column):
     value = value.strip()
     if value == "":
         return None
+    if isinstance(column.type, DateTime):
+        return datetime.fromisoformat(value)
     if isinstance(column.type, Date):
         return date.fromisoformat(value)
     if isinstance(column.type, Numeric):
@@ -126,15 +146,28 @@ def integrity_checks(db) -> list[tuple[str, bool, str]]:
     return out
 
 
+def available_tables(data_dir: Path) -> list[tuple]:
+    """The (model, name) pairs that will be loaded from this folder, in loading order."""
+    present = []
+    for model, name in LOAD_ORDER:
+        if (data_dir / f"{name}.csv").exists():
+            present.append((model, name))
+        elif name not in OPTIONAL:
+            raise FileNotFoundError(f"{name}.csv is missing from {data_dir}")
+    have = {name for _, name in present}
+    return [(m, n) for m, n in present if PARENT_OF.get(n, n) in have]
+
+
 def run(data_dir: str | Path | None = None, verbose: bool = True) -> dict[str, int]:
     data_dir = Path(data_dir or settings.data_dir)
-    loaded: dict[str, list[dict]] = {model.__tablename__: read_table(model, name, data_dir) for model, name in LOAD_ORDER}
+    tables = available_tables(data_dir)
+    loaded: dict[str, list[dict]] = {model.__tablename__: read_table(model, name, data_dir) for model, name in tables}
 
     with SessionLocal.begin() as db:  # one transaction: commit at the end, rollback on any error
         for model, _ in reversed(LOAD_ORDER):  # clear children first
             db.execute(delete(model))
 
-        for model, _csv in LOAD_ORDER:  # load parents first
+        for model, _csv in tables:  # load parents first
             rows = loaded[model.__tablename__]
             if model is Employee:
                 # employees.manager_id points at another employee who may come LATER in the file.
@@ -148,11 +181,15 @@ def run(data_dir: str | Path | None = None, verbose: bool = True) -> dict[str, i
 
         counts = {model.__tablename__: db.scalar(select(func.count()).select_from(model)) for model, _csv in LOAD_ORDER}
         expected = {table: len(rows) for table, rows in loaded.items()}
-        wrong = {n: (expected[n], counts[n]) for n in counts if counts[n] != expected[n]}
+        wrong = {n: (expected[n], counts[n]) for n in expected if counts[n] != expected[n]}
         if verbose:
             print(f"{'table':<24}{'csv rows':>10}{'db rows':>10}  status")
-            for name in expected:
-                print(f"{name:<24}{expected[name]:>10}{counts[name]:>10}  {'OK' if name not in wrong else 'MISMATCH'}")
+            for model, _csv in LOAD_ORDER:
+                name = model.__tablename__
+                if name not in expected:
+                    print(f"{name:<24}{'-':>10}{counts[name]:>10}  skipped (no CSV file in data/)")
+                else:
+                    print(f"{name:<24}{expected[name]:>10}{counts[name]:>10}  {'OK' if name not in wrong else 'MISMATCH'}")
         if wrong:
             raise RuntimeError(f"Row counts do not match the CSV files: {wrong}")  # -> rollback
 

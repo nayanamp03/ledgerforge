@@ -1,4 +1,5 @@
 """Task 3: the loader fills the tables, can be re-run, and never leaves a half-loaded database."""
+from pathlib import Path
 import shutil
 
 import pandas as pd
@@ -18,7 +19,7 @@ def counts(db):
 def test_counts_match_the_csv_files(db):
     c = counts(db)
     assert (c["departments"], c["roles"], c["employees"]) == (11, 58, 745)
-    for _, name in seed.LOAD_ORDER:
+    for _, name in seed.available_tables(Path(settings.data_dir)):  # tables whose CSV is in data/
         assert c[name] == len(pd.read_csv(f"{settings.data_dir}/{name}.csv"))
 
 

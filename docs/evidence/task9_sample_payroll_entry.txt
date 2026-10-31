@@ -1,0 +1,51 @@
+JE-002525  2025-04-30  period 2025-04  FY 2025-26  [POSTED]
+PAYROLL_RUN / PR-2025-04   Payroll posting PR-2025-04
+
+ No  Account                                      Debit          Credit  Cost centre
+--------------------------------------------------------------------------------
+  1  5001 Salaries & Wages                   479,009.00                  D00
+  2  5004 Employer PF Contribution             1,800.00                  D00
+  3  5001 Salaries & Wages                16,290,509.35                  D01
+  4  5003 Incentives & Bonus               4,898,545.62                  D01
+  5  5004 Employer PF Contribution           239,053.78                  D01
+  6  5001 Salaries & Wages                 3,344,341.97                  D02
+  7  5003 Incentives & Bonus               1,445,150.70                  D02
+  8  5004 Employer PF Contribution            34,200.00                  D02
+  9  5001 Salaries & Wages                 5,580,434.22                  D03
+ 10  5003 Incentives & Bonus               1,795,213.02                  D03
+ 11  5004 Employer PF Contribution            86,168.76                  D03
+ 12  5001 Salaries & Wages                 4,326,528.17                  D04
+ 13  5003 Incentives & Bonus               1,494,522.12                  D04
+ 14  5004 Employer PF Contribution            64,829.53                  D04
+ 15  5001 Salaries & Wages                 1,184,662.19                  D05
+ 16  5003 Incentives & Bonus                 466,312.02                  D05
+ 17  5004 Employer PF Contribution            18,814.47                  D05
+ 18  5001 Salaries & Wages                 2,312,976.66                  D06
+ 19  5002 Overtime Expense                    60,401.62                  D06
+ 20  5003 Incentives & Bonus                 622,395.12                  D06
+ 21  5004 Employer PF Contribution            70,818.12                  D06
+ 22  5005 Employer ESI Contribution            4,317.71                  D06
+ 23  5001 Salaries & Wages                 1,124,252.49                  D07
+ 24  5002 Overtime Expense                    32,991.98                  D07
+ 25  5003 Incentives & Bonus                 472,362.90                  D07
+ 26  5004 Employer PF Contribution            22,935.69                  D07
+ 27  5001 Salaries & Wages                 1,918,679.23                  D08
+ 28  5002 Overtime Expense                    37,139.83                  D08
+ 29  5003 Incentives & Bonus                 641,344.80                  D08
+ 30  5004 Employer PF Contribution            23,827.53                  D08
+ 31  5001 Salaries & Wages                 2,183,152.47                  D09
+ 32  5002 Overtime Expense                    40,394.75                  D09
+ 33  5003 Incentives & Bonus                 485,833.62                  D09
+ 34  5004 Employer PF Contribution            42,116.06                  D09
+ 35  5001 Salaries & Wages                 1,032,549.50                  D10
+ 36  5003 Incentives & Bonus                 470,407.08                  D10
+ 37  5004 Employer PF Contribution            14,400.00                  D10
+ 38  2100 Salaries Payable                                46,035,111.16  
+ 39  2110 PF Payable                                       1,237,927.88  
+ 40  2120 ESI Payable                                          5,314.10  
+ 41  2130 TDS on Salary Payable                            6,007,238.94  
+ 42  2140 Professional Tax Payable                            74,800.00  
+ 43  1300 Employee Advances & Loans                            3,000.00  
+--------------------------------------------------------------------------------
+     Total                                53,363,392.08   53,363,392.08
+Balanced: yes

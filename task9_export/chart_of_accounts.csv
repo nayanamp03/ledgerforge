@@ -1,0 +1,12 @@
+account_code,account_name,account_type,normal_balance,is_active
+2100,Salaries Payable,LIABILITY,CREDIT,True
+2110,PF Payable,LIABILITY,CREDIT,True
+2120,ESI Payable,LIABILITY,CREDIT,True
+2130,TDS on Salary Payable,LIABILITY,CREDIT,True
+2140,Professional Tax Payable,LIABILITY,CREDIT,True
+2150,Other Payroll Deductions Payable,LIABILITY,CREDIT,True
+5001,Salaries & Wages Expense,EXPENSE,DEBIT,True
+5002,Overtime Expense,EXPENSE,DEBIT,True
+5003,Incentives & Bonus Expense,EXPENSE,DEBIT,True
+5004,Employer PF Contribution Expense,EXPENSE,DEBIT,True
+5005,Employer ESI Contribution Expense,EXPENSE,DEBIT,True

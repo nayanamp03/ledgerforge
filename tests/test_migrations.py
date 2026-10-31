@@ -13,7 +13,8 @@ EXPECTED = {
     "departments", "roles", "employees", "employee_assignments",
     "salary_components", "salary_revisions", "salary_structures",
     "leave_types", "holidays", "attendance", "leave_requests", "leave_balances",
-    "statutory_rates", "tax_slabs", "tax_parameters", "payroll_runs", "payroll_items", "payroll_adjustments", "alembic_version", "chart_of_accounts", "journal_entries", "journal_lines",
+    "statutory_rates", "tax_slabs", "tax_parameters", "payroll_runs", "payroll_items", "payroll_adjustments",
+    "chart_of_accounts", "clients", "journal_entries", "journal_lines", "invoices", "invoice_items", "invoice_payments", "alembic_version",
 }
 
 def test_migrations_build_all_tables_on_an_empty_database():

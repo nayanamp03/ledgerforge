@@ -1,0 +1,9 @@
+Official checker on a ledger where all 18 payroll entries were posted by my code (scripts.post_payroll --all) and everything else is the official data.
+
+PASS  Every journal entry balances  -  debits-credits=0.0, unbalanced entries=0
+PASS  Payroll equals ledger, every month  -  largest monthly difference=0.00
+PASS  Receivables equal open invoices  -  ledger 1100=139,394,278.00, open (sent/overdue/part-paid) invoices=139,394,278.00
+PASS  Payroll employees exist  -  payroll rows with unknown employee=0
+PASS  Nobody is paid after leaving  -  payroll rows after exit_date=0
+
+5/5 checks passed

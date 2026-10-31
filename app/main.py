@@ -3,11 +3,11 @@ from fastapi.responses import JSONResponse
 
 from .errors import BusinessRuleError
 
-from .routers import attendance, departments, employees, leave, salary, payroll, payslips
+from .routers import attendance, departments, employees, invoices, ledger, leave, salary, payroll, payroll_posting, payslips
 
 app = FastAPI(
     title="LedgerForge API",
-    version="0.5.0",
+    version="0.8.0",
     description="Payroll, accounting and employee data engine for Zenith Nova Technologies",
 )
 
@@ -30,3 +30,6 @@ app.include_router(attendance.router)
 app.include_router(leave.router)
 app.include_router(payroll.router)
 app.include_router(payslips.router)
+app.include_router(ledger.router)
+app.include_router(payroll_posting.router)
+app.include_router(invoices.router)

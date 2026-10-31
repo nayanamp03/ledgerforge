@@ -64,3 +64,19 @@ def db():
 
     with SessionLocal() as session:
         yield session
+
+
+@pytest.fixture
+def blank_books(fresh_db):
+    """Empty the ledger and the invoices (the official ones are loaded by default) so a test can start from blank books.
+
+    Tests of the official data do NOT use this; they read the loaded ledger as it is.
+    """
+    from sqlalchemy import delete
+
+    from app.database import SessionLocal
+    from app.models import Invoice, InvoiceItem, InvoicePayment, JournalEntry, JournalLine
+
+    with SessionLocal.begin() as session:
+        for model in (InvoicePayment, InvoiceItem, Invoice, JournalLine, JournalEntry):  # children first
+            session.execute(delete(model))

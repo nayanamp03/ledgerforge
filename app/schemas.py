@@ -507,3 +507,215 @@ class PayslipOut(BaseModel):
     net_pay_display: str
     employer_contributions: list[PayslipLineOut]
     calculation_steps: list[str]
+
+
+# ======================================================================== Task 9: the ledger
+class AccountOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    account_code: int
+    account_name: str
+    account_type: str
+    normal_balance: str
+    parent_code: int | None
+    is_group: str
+    statement: str
+    is_active: str
+
+
+class BalanceOut(BaseModel):
+    account_code: int
+    account_name: str
+    normal_balance: str
+    as_of: date | None  # empty = all entries
+    debit_total: Decimal
+    credit_total: Decimal
+    balance: Decimal  # on the side the account normally grows
+
+
+class JournalLineIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    account_code: int
+    debit: Decimal = Decimal("0")
+    credit: Decimal = Decimal("0")
+    cost_center_department_id: str | None = Field(default=None, max_length=10)
+    description: str | None = Field(default=None, max_length=255)
+
+
+class JournalEntryIn(BaseModel):
+    """A manual journal. System entries (payroll, invoices) are posted by their own services, never by hand."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    entry_date: date
+    description: str = Field(min_length=1, max_length=255)
+    created_by: str = Field(min_length=1, max_length=10, description="User id, for example U-0099")
+    lines: list[JournalLineIn] = Field(min_length=1)
+
+
+class ReversalIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    created_by: str = Field(min_length=1, max_length=10)
+    reason: str = Field(min_length=1, max_length=200)
+    entry_date: date | None = Field(default=None, description="Defaults to today; cannot be before the original entry")
+
+
+class JournalLineOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    line_id: str
+    line_no: int
+    account_code: int
+    debit: Decimal
+    credit: Decimal
+    cost_center_department_id: str | None
+    line_description: str | None
+
+
+class JournalEntryHead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    entry_id: str
+    entry_date: date
+    posting_period: str
+    financial_year: str
+    description: str
+    source_type: str
+    source_id: str
+    status: str
+    total_debit: Decimal
+    total_credit: Decimal
+    reversal_of_source_id: str | None
+    created_by: str
+
+
+class JournalEntryOut(JournalEntryHead):
+    lines: list[JournalLineOut]
+
+
+class TrialBalanceRow(BaseModel):
+    account_code: int
+    account_name: str
+    account_type: str
+    debit_total: Decimal
+    credit_total: Decimal
+    debit_balance: Decimal
+    credit_balance: Decimal
+
+
+class AccountingEquation(BaseModel):
+    assets: Decimal
+    liabilities: Decimal
+    equity: Decimal
+    income: Decimal
+    expenses: Decimal
+    holds: bool  # assets = liabilities + equity + (income - expenses)
+
+
+class TrialBalanceOut(BaseModel):
+    as_of: date | None
+    rows: list[TrialBalanceRow]
+    total_debit: Decimal
+    total_credit: Decimal
+    balanced: bool
+    equation: AccountingEquation
+
+
+# ======================================================================== Task 10: invoices and payments
+class InvoiceItemIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    description: str = Field(min_length=1, max_length=100)
+    quantity: Decimal = Field(default=Decimal("1"), gt=0)
+    unit_price: Decimal = Field(gt=0)
+    revenue_account: int | None = Field(default=None, description="Income account; defaults to the client's main service line")
+
+
+class InvoiceIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    client_id: str = Field(max_length=10)
+    invoice_date: date
+    items: list[InvoiceItemIn] = Field(min_length=1)
+    po_number: str | None = Field(default=None, max_length=20)
+    created_by: str = Field(min_length=1, max_length=10)
+
+
+class UserActionIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    created_by: str = Field(min_length=1, max_length=10, description="User id, for example U-0097")
+
+
+class CancelIn(UserActionIn):
+    reason: str = Field(min_length=1, max_length=150)
+    entry_date: date | None = Field(default=None, description="Date of the reversing entry; defaults to today")
+
+
+class PaymentIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    payment_date: date
+    amount: Decimal = Field(gt=0)
+    payment_mode: Literal["NEFT", "RTGS", "Wire Transfer", "UPI Business"]
+    reference_no: str = Field(min_length=1, max_length=30)
+    received_by: str = Field(min_length=1, max_length=10)
+
+
+class InvoiceItemOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    invoice_item_id: str
+    line_no: int
+    description: str
+    quantity: Decimal
+    unit_price: Decimal
+    amount: Decimal
+    revenue_account: int
+
+
+class PaymentOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    payment_id: str
+    invoice_id: str
+    payment_date: date
+    amount: Decimal
+    payment_mode: str
+    reference_no: str
+    received_by: str
+    ledger_entry_id: str | None
+
+
+class InvoiceOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    invoice_id: str
+    invoice_number: str
+    client_id: str
+    invoice_date: date
+    due_date: date
+    service_line_account: int
+    currency: str
+    subtotal: Decimal
+    gst_rate_percent: Decimal
+    gst_amount: Decimal
+    total_amount: Decimal
+    amount_paid: Decimal
+    balance_due: Decimal
+    status: str
+    last_payment_date: date | None
+    po_number: str | None
+    carried_in_from_prior_period: str
+    created_by: str
+    ledger_entry_id: str | None
+
+
+class InvoiceDetail(InvoiceOut):
+    items: list[InvoiceItemOut]
+    payments: list[PaymentOut]
+
+
+class ReceivableRow(BaseModel):
+    client_id: str
+    client_name: str
+    open_invoices: int
+    balance_due: Decimal
+    overdue_balance: Decimal
+    oldest_due_date: date | None
+
+
+class ReconciliationOut(BaseModel):
+    ledger_receivable: Decimal
+    open_invoices_total: Decimal
+    difference: Decimal
+    matches: bool

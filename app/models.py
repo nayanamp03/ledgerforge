@@ -5,13 +5,14 @@ Task 5 (LF-05): SalaryComponent, SalaryRevision, SalaryStructure  (added below)
 
 Money is ALWAYS Numeric/Decimal, never float.
 """
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import Date, ForeignKey, Index, Integer, Numeric, String
+from sqlalchemy import CheckConstraint, Date, DateTime, ForeignKey, Index, Integer, Numeric, String, event
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .database import Base
+from .errors import BusinessRuleError
 
 
 class Department(Base):
@@ -352,40 +353,163 @@ class PayrollItem(Base):
         Index("ix_payroll_items_run_employee", "run_id", "employee_id", unique=True),
         Index("ix_payroll_items_run_id", "run_id"),
     )
-class ChartOfAccount(Base):
+
+
+# ---------------------------------------------------------------------------
+# Task 9 and 10 reference tables (LF-09, LF-10): the chart of accounts and the clients
+# ---------------------------------------------------------------------------
+class ChartAccount(Base):
+    """The map of money. Group accounts (is_group = 'Y') only add up their children; entries post to the others."""
+
     __tablename__ = "chart_of_accounts"
+    account_code: Mapped[int] = mapped_column(Integer, primary_key=True)
+    account_name: Mapped[str] = mapped_column(String(60))
+    account_type: Mapped[str] = mapped_column(String(10))  # ASSET, LIABILITY, EQUITY, INCOME, EXPENSE
+    normal_balance: Mapped[str] = mapped_column(String(6))  # DEBIT or CREDIT: the side that increases the account
+    parent_code: Mapped[int | None] = mapped_column(ForeignKey("chart_of_accounts.account_code"), nullable=True)
+    is_group: Mapped[str] = mapped_column(String(1))
+    statement: Mapped[str] = mapped_column(String(20))  # Balance Sheet or Profit & Loss
+    is_active: Mapped[str] = mapped_column(String(1))
 
-    account_code: Mapped[str] = mapped_column(String(10), primary_key=True)
-    account_name: Mapped[str] = mapped_column(String(120), nullable=False)
-    account_type: Mapped[str] = mapped_column(String(20), nullable=False)
-    normal_balance: Mapped[str] = mapped_column(String(6), nullable=False)
-    is_active: Mapped[bool] = mapped_column(default=True, nullable=False)
+
+class Client(Base):
+    """Who we invoice. primary_service_line is the income account their work is booked to."""
+
+    __tablename__ = "clients"
+    client_id: Mapped[str] = mapped_column(String(10), primary_key=True)
+    client_name: Mapped[str] = mapped_column(String(80))
+    industry: Mapped[str] = mapped_column(String(40))
+    city: Mapped[str] = mapped_column(String(40))
+    state_or_region: Mapped[str] = mapped_column(String(40))
+    country: Mapped[str] = mapped_column(String(2))
+    client_type: Mapped[str] = mapped_column(String(10))  # DOMESTIC or EXPORT
+    gst_registration: Mapped[str | None] = mapped_column(String(30), nullable=True)  # empty for export clients
+    payment_terms_days: Mapped[int] = mapped_column(Integer)
+    payment_behaviour: Mapped[str] = mapped_column(String(10))  # prompt, normal, slow, risky
+    primary_service_line: Mapped[int] = mapped_column(ForeignKey("chart_of_accounts.account_code"))
+    contact_email: Mapped[str] = mapped_column(String(80))
+    onboarded_on: Mapped[date] = mapped_column(Date)
+    is_active: Mapped[str] = mapped_column(String(1))
 
 
+
+# ---------------------------------------------------------------------------
+# Task 9 (LF-09): the double-entry ledger. Columns follow data_dictionary.csv exactly.
+# ---------------------------------------------------------------------------
 class JournalEntry(Base):
-    __tablename__ = "journal_entries"
+    """One posted business event. Immutable: corrections are made by a reversing entry (see services/ledger.py)."""
 
-    entry_id: Mapped[str] = mapped_column(String(20), primary_key=True)
-    entry_date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
-    description: Mapped[str] = mapped_column(String(250), nullable=False)
-    status: Mapped[str] = mapped_column(String(10), nullable=False, default="POSTED")
-    reversal_of_entry_id: Mapped[str | None] = mapped_column(
-        ForeignKey("journal_entries.entry_id"), nullable=True
+    __tablename__ = "journal_entries"
+    entry_id: Mapped[str] = mapped_column(String(10), primary_key=True)  # JE-000001
+    entry_date: Mapped[date] = mapped_column(Date)
+    posting_period: Mapped[str] = mapped_column(String(7))  # accounting month, YYYY-MM
+    financial_year: Mapped[str] = mapped_column(String(7))  # 2025-26 (April to March)
+    description: Mapped[str] = mapped_column(String(255))
+    source_type: Mapped[str] = mapped_column(String(24))  # PAYROLL_RUN, INVOICE, INVOICE_PAYMENT, MANUAL, ...
+    source_id: Mapped[str] = mapped_column(String(30))  # id of the document that caused the entry
+    status: Mapped[str] = mapped_column(String(10))  # POSTED
+    total_debit: Mapped[Decimal] = mapped_column(Numeric(16, 2))
+    total_credit: Mapped[Decimal] = mapped_column(Numeric(16, 2))  # always equals total_debit
+    reversal_of_source_id: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    created_by: Mapped[str] = mapped_column(String(10))
+    created_at: Mapped[datetime] = mapped_column(DateTime)
+
+    __table_args__ = (
+        Index("ix_journal_entries_date", "entry_date"),
+        Index("ix_journal_entries_period", "posting_period"),
+        Index("ix_journal_entries_source", "source_type", "source_id"),
     )
-    created_at: Mapped[str | None] = mapped_column(String(19), nullable=True)
 
 
 class JournalLine(Base):
+    """One debit or one credit inside an entry. A line is never both."""
+
     __tablename__ = "journal_lines"
+    line_id: Mapped[str] = mapped_column(String(10), primary_key=True)  # JL-000001
+    entry_id: Mapped[str] = mapped_column(ForeignKey("journal_entries.entry_id"))
+    line_no: Mapped[int] = mapped_column(Integer)
+    account_code: Mapped[int] = mapped_column(ForeignKey("chart_of_accounts.account_code"))
+    debit: Mapped[Decimal] = mapped_column(Numeric(16, 2))
+    credit: Mapped[Decimal] = mapped_column(Numeric(16, 2))
+    cost_center_department_id: Mapped[str | None] = mapped_column(ForeignKey("departments.department_id"), nullable=True)
+    line_description: Mapped[str | None] = mapped_column(String(255), nullable=True)
 
-    line_id: Mapped[str] = mapped_column(String(24), primary_key=True)
-    entry_id: Mapped[str] = mapped_column(
-        ForeignKey("journal_entries.entry_id"), nullable=False, index=True
+    __table_args__ = (
+        Index("ix_journal_lines_entry_line", "entry_id", "line_no", unique=True),
+        Index("ix_journal_lines_account", "account_code"),
+        CheckConstraint("debit >= 0 AND credit >= 0 AND (debit = 0 OR credit = 0)", name="ck_journal_line_one_side"),
     )
-    account_code: Mapped[str] = mapped_column(
-        ForeignKey("chart_of_accounts.account_code"), nullable=False, index=True
-    )
-    description: Mapped[str | None] = mapped_column(String(200), nullable=True)
-    debit: Mapped[Decimal] = mapped_column(Numeric(16, 2), nullable=False, default=Decimal("0.00"))
-    credit: Mapped[Decimal] = mapped_column(Numeric(16, 2), nullable=False, default=Decimal("0.00"))
 
+
+# Posted entries are read-only. Changing or deleting one through the ORM is refused here, in the model,
+# so no endpoint or script can do it by accident. (The loader clears tables with bulk deletes to reload test data;
+# a production database would also take away UPDATE and DELETE permission on these two tables.)
+@event.listens_for(JournalEntry, "before_update")
+@event.listens_for(JournalEntry, "before_delete")
+@event.listens_for(JournalLine, "before_update")
+@event.listens_for(JournalLine, "before_delete")
+def _posted_entries_are_read_only(mapper, connection, target):
+    raise BusinessRuleError(
+        "Posted journal entries cannot be edited or deleted. Post a reversing entry instead.", 409
+    )
+
+
+# ---------------------------------------------------------------------------
+# Task 10 (LF-10): invoices and payments. Columns follow data_dictionary.csv exactly.
+# ---------------------------------------------------------------------------
+class Invoice(Base):
+    """A bill to a client. DRAFT and CANCELLED invoices never touch the ledger; the others have a ledger entry."""
+
+    __tablename__ = "invoices"
+    invoice_id: Mapped[str] = mapped_column(String(10), primary_key=True)  # INV-00001
+    invoice_number: Mapped[str] = mapped_column(String(20))  # INV/2025-26/0001, the number the client sees
+    client_id: Mapped[str] = mapped_column(ForeignKey("clients.client_id"))
+    invoice_date: Mapped[date] = mapped_column(Date)
+    due_date: Mapped[date] = mapped_column(Date)
+    service_line_account: Mapped[int] = mapped_column(ForeignKey("chart_of_accounts.account_code"))
+    currency: Mapped[str] = mapped_column(String(3))
+    subtotal: Mapped[Decimal] = mapped_column(Numeric(16, 2))  # before GST
+    gst_rate_percent: Mapped[Decimal] = mapped_column(Numeric(5, 2))  # 18 domestic, 0 export
+    gst_amount: Mapped[Decimal] = mapped_column(Numeric(16, 2))
+    total_amount: Mapped[Decimal] = mapped_column(Numeric(16, 2))
+    amount_paid: Mapped[Decimal] = mapped_column(Numeric(16, 2))
+    balance_due: Mapped[Decimal] = mapped_column(Numeric(16, 2))
+    status: Mapped[str] = mapped_column(String(16))  # DRAFT, SENT, PARTIALLY_PAID, PAID, OVERDUE, CANCELLED
+    last_payment_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    po_number: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    carried_in_from_prior_period: Mapped[str] = mapped_column(String(1))  # Y if invoiced before 1 April 2025 and still open then
+    created_by: Mapped[str] = mapped_column(String(10))
+    created_at: Mapped[datetime] = mapped_column(DateTime)
+    ledger_entry_id: Mapped[str | None] = mapped_column(String(10), nullable=True)  # JE-... once posted
+
+    __table_args__ = (Index("ix_invoices_client", "client_id"), Index("ix_invoices_status", "status"), Index("ix_invoices_number", "invoice_number"))
+
+
+class InvoiceItem(Base):
+    __tablename__ = "invoice_items"
+    invoice_item_id: Mapped[str] = mapped_column(String(10), primary_key=True)  # II-000001
+    invoice_id: Mapped[str] = mapped_column(ForeignKey("invoices.invoice_id"))
+    line_no: Mapped[int] = mapped_column(Integer)
+    description: Mapped[str] = mapped_column(String(100))
+    quantity: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    unit_price: Mapped[Decimal] = mapped_column(Numeric(16, 2))
+    amount: Mapped[Decimal] = mapped_column(Numeric(16, 2))
+    revenue_account: Mapped[int] = mapped_column(ForeignKey("chart_of_accounts.account_code"))
+
+    __table_args__ = (Index("ix_invoice_items_invoice", "invoice_id"),)
+
+
+class InvoicePayment(Base):
+    """Money received against an invoice."""
+
+    __tablename__ = "invoice_payments"
+    payment_id: Mapped[str] = mapped_column(String(10), primary_key=True)  # PAY-00001
+    invoice_id: Mapped[str] = mapped_column(ForeignKey("invoices.invoice_id"))
+    payment_date: Mapped[date] = mapped_column(Date)
+    amount: Mapped[Decimal] = mapped_column(Numeric(16, 2))
+    payment_mode: Mapped[str] = mapped_column(String(20))  # NEFT, RTGS, Wire Transfer, UPI Business
+    reference_no: Mapped[str] = mapped_column(String(30))
+    received_by: Mapped[str] = mapped_column(String(10))
+    ledger_entry_id: Mapped[str | None] = mapped_column(String(10), nullable=True)
+
+    __table_args__ = (Index("ix_invoice_payments_invoice", "invoice_id"),)
