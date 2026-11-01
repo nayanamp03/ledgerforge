@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..schemas import JournalEntryHead, JournalEntryOut, JournalLineOut
+from ..schemas import JournalEntryOut, JournalLineOut
 from ..security import Caller, require_hr
 from ..services import ledger
 from ..services import payroll_posting as svc
@@ -25,9 +25,28 @@ def post_run(run_id: str, body: PostRunIn, db: Session = Depends(get_db), _calle
     except Exception:
         db.rollback()
         raise
-    head = JournalEntryHead.model_validate(entry).model_dump()
-    return JournalEntryOut(**head, lines=[JournalLineOut.model_validate(l) for l in ledger.lines_of(db, entry.entry_id)])
-
+    return JournalEntryOut(
+    **{
+        key: getattr(entry, key)
+        for key in (
+            "entry_id",
+            "entry_date",
+            "posting_period",
+            "financial_year",
+            "description",
+            "source_type",
+            "source_id",
+            "status",
+            "total_debit",
+            "total_credit",
+            "reverses_entry_id",
+        )
+    },
+    lines=[
+        JournalLineOut.model_validate(line)
+        for line in ledger.lines_of(db, entry.entry_id)
+    ],
+)
 
 @router.get("/ledger-reconciliation", summary="Check 2: payroll totals against the ledger, month by month (HR only)")
 def reconciliation(db: Session = Depends(get_db), _caller: Caller = Depends(require_hr)):
