@@ -584,3 +584,51 @@ class ReconciliationOut(BaseModel):
     difference: Decimal
     matches: bool
     open_invoice_count: int
+
+# Task 11: Vendor expenses
+class ExpenseCreate(BaseModel):
+    expense_date: date
+    category_account: str
+    vendor_id: str
+    bill_reference: str = Field(min_length=1, max_length=30)
+    description: str = Field(min_length=1, max_length=200)
+    amount_excl_gst: Decimal = Field(gt=0)
+    gst_rate_percent: Decimal = Field(default=Decimal("0"), ge=0, le=100)
+    department_id: str | None = None
+    due_date: date
+
+
+class ExpensePayment(BaseModel):
+    paid_date: date
+    payment_mode: Literal["CASH", "BANK", "NEFT", "RTGS", "UPI", "CHEQUE", "CARD"]
+
+
+class ExpenseOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    expense_id: str
+    expense_date: date
+    category_account: str
+    vendor_id: str
+    bill_reference: str
+    description: str
+    department_id: str | None
+    amount_excl_gst: Decimal
+    gst_rate_percent: Decimal
+    gst_amount: Decimal
+    total_amount: Decimal
+    due_date: date
+    paid_date: date | None
+    status: str
+    payment_mode: str | None
+    submitted_by: str | None
+    approved_by: str | None
+    ledger_entry_id: str | None
+    payment_ledger_entry_id: str | None
+
+
+class MonthlyExpenseSpend(BaseModel):
+    month: str
+    vendor_id: str
+    vendor_name: str
+    total_spend: Decimal

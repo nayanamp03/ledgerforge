@@ -1,4 +1,4 @@
-"""The double-entry ledger (Task 9 / LF-09).
+﻿"""The double-entry ledger (Task 9 / LF-09).
 
 In plain words
   * Every money event is written as an ENTRY with two or more LINES. A line either DEBITS or CREDITS one account.
@@ -27,7 +27,7 @@ from ..errors import BusinessRuleError, not_found
 from ..models import Account, Department, JournalEntry, JournalLine
 
 ZERO = Decimal("0.00")
-ONCE_ONLY = {"PAYROLL_RUN", "INVOICE", "INVOICE_PAYMENT"}  # source types that may be posted only once per source id
+ONCE_ONLY = {"PAYROLL_RUN", "INVOICE", "INVOICE_PAYMENT", "EXPENSE", "EXPENSE_PAYMENT"}  # source types that may be posted only once per source id
 
 
 @dataclass(frozen=True)
@@ -247,3 +247,4 @@ def trial_balance(db: Session, as_of: date | None = None) -> dict:
     return {"as_of": as_of, "rows": rows, "total_debit": td, "total_credit": tc, "balanced": td == tc,
             "assets": assets, "liabilities": liabilities, "equity": equity, "income": income, "expenses": expenses,
             "equation_holds": assets == liabilities + equity + income - expenses}
+

@@ -475,8 +475,67 @@ class InvoicePayment(Base):
     ledger_entry_id: Mapped[str | None] = mapped_column(ForeignKey("journal_entries.entry_id"), nullable=True)
 
 
+
 # ---------------------------------------------------------------------------
-# Posted entries are READ-ONLY. Any attempt to change or delete one through the ORM is refused.
+# Task 11 (LF-11): vendors and expense bills
+# ---------------------------------------------------------------------------
+class Vendor(Base):
+    __tablename__ = "vendors"
+
+    vendor_id: Mapped[str] = mapped_column(String(10), primary_key=True)
+    vendor_name: Mapped[str] = mapped_column(String(120))
+    primary_expense_account: Mapped[str] = mapped_column(
+        ForeignKey("chart_of_accounts.account_code")
+    )
+    payment_terms_days: Mapped[int] = mapped_column(Integer)
+    city: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    gst_registration: Mapped[str | None] = mapped_column(
+        String(30), nullable=True
+    )
+    is_active: Mapped[str] = mapped_column(String(1))
+
+
+class Expense(Base):
+    __tablename__ = "expenses"
+
+    expense_id: Mapped[str] = mapped_column(String(12), primary_key=True)
+    expense_date: Mapped[date] = mapped_column(Date, index=True)
+    category_account: Mapped[str] = mapped_column(
+        ForeignKey("chart_of_accounts.account_code")
+    )
+    vendor_id: Mapped[str] = mapped_column(
+        ForeignKey("vendors.vendor_id"), index=True
+    )
+    bill_reference: Mapped[str] = mapped_column(String(30))
+    description: Mapped[str] = mapped_column(String(200))
+    department_id: Mapped[str | None] = mapped_column(
+        ForeignKey("departments.department_id"), nullable=True
+    )
+    amount_excl_gst: Mapped[Decimal] = mapped_column(Numeric(16, 2))
+    gst_rate_percent: Mapped[Decimal] = mapped_column(Numeric(5, 2))
+    gst_amount: Mapped[Decimal] = mapped_column(Numeric(16, 2))
+    total_amount: Mapped[Decimal] = mapped_column(Numeric(16, 2))
+    due_date: Mapped[date] = mapped_column(Date)
+    paid_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    status: Mapped[str] = mapped_column(String(16), index=True)
+    payment_mode: Mapped[str | None] = mapped_column(
+        String(20), nullable=True
+    )
+    submitted_by: Mapped[str | None] = mapped_column(
+        String(12), nullable=True
+    )
+    approved_by: Mapped[str | None] = mapped_column(
+        String(12), nullable=True
+    )
+    ledger_entry_id: Mapped[str | None] = mapped_column(
+        ForeignKey("journal_entries.entry_id"), nullable=True
+    )
+    payment_ledger_entry_id: Mapped[str | None] = mapped_column(
+        ForeignKey("journal_entries.entry_id"), nullable=True
+    )
+# ---------------------------------------------------------------------------
+# Posted entries are READ-ONLY.
+#  Any attempt to change or delete one through the ORM is refused.
 # (The data loader clears and reloads the whole ledger with bulk statements for rebuilds; in production the same rule would also
 #  be enforced by database permissions or triggers.)
 # ---------------------------------------------------------------------------

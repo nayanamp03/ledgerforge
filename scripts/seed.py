@@ -48,6 +48,8 @@ from app.models import (
     StatutoryRate,
     TaxParameter,
     TaxSlab,
+    Vendor,
+    Expense,
 )
 from app.services.salary import find_salary_date_problems
 
@@ -83,15 +85,17 @@ LOAD_ORDER = [
     (Account, "chart_of_accounts"),  # parents before children (the CSV is already in that order)
     (JournalEntry, "journal_entries"),
     (JournalLine, "journal_lines"),
+    (Vendor, "vendors"),
     (Client, "clients"),
     (Invoice, "invoices"),
     (InvoiceItem, "invoice_items"),
     (InvoicePayment, "invoice_payments"),
+    (Expense, "expenses"),
 ]
 # These need data files that may not be in data/ yet. A missing optional file is skipped (and says so);
 # a missing required file is still an error. A child table is skipped when its parent table is.
 OPTIONAL = {"invoices", "invoice_items", "invoice_payments", "journal_entries", "journal_lines"}
-PARENT_OF = {"invoice_items": "invoices", "invoice_payments": "invoices", "journal_lines": "journal_entries"}
+PARENT_OF = {"invoice_items": "invoices", "invoice_payments": "invoices", "journal_lines": "journal_entries", "expenses": "journal_entries"}
 CHUNK = 2000
 
 
