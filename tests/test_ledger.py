@@ -2,6 +2,7 @@
 import calendar
 from datetime import date
 from decimal import Decimal
+from sqlalchemy.exc import IntegrityError
 
 import pytest
 from sqlalchemy import delete, func, select, text
@@ -165,3 +166,32 @@ def test_chart_of_accounts_and_entry_listing(client):
     assert page["total"] == 18 and all(i["source_type"] == "PAYROLL_RUN" for i in page["items"])
     assert client.get("/ledger/entries", params={"page_size": 101}, headers=ACC).status_code == 422
     assert client.get("/ledger/entries/JE-999999", headers=ACC).status_code == 404
+
+def test_database_rejects_duplicate_payroll_ledger_source(db):
+    existing = db.scalar(
+        select(JournalEntry).where(
+            JournalEntry.source_type == "PAYROLL_RUN",
+            JournalEntry.source_id == "PR-2025-04",
+        )
+    )
+    assert existing is not None
+
+    duplicate = JournalEntry(
+        entry_id="JE-999998",
+        entry_date=existing.entry_date,
+        posting_period=existing.posting_period,
+        financial_year=existing.financial_year,
+        description="Duplicate source regression test",
+        source_type="PAYROLL_RUN",
+        source_id="PR-2025-04",
+        status="POSTED",
+        total_debit=Decimal("1.00"),
+        total_credit=Decimal("1.00"),
+    )
+
+    db.add(duplicate)
+    try:
+        with pytest.raises(IntegrityError):
+            db.flush()
+    finally:
+        db.rollback()
