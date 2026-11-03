@@ -1,9 +1,9 @@
-﻿from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from .errors import BusinessRuleError
 
-from .routers import attendance, departments, employees, expenses, invoices, leave, ledger, payroll, payslips, salary
+from .routers import attendance, departments, employees, expenses, invoices, leave, ledger, payroll, payslips, salary, payroll_workflow
 
 app = FastAPI(
     title="LedgerForge API",
@@ -31,6 +31,6 @@ app.include_router(leave.router)
 app.include_router(payroll.router)
 app.include_router(payslips.router)
 app.include_router(ledger.router)
+app.include_router(payroll_workflow.router)
 app.include_router(invoices.router)
 app.include_router(expenses.router)
-
