@@ -1,0 +1,7 @@
+GET /receivables/reconciliation (Task 10, check 3)
+
+ledger_receivable_1100      139394278.00
+open_invoices_balance_due   139394278.00
+difference                  0.00
+matches                     True
+open_invoice_count          62

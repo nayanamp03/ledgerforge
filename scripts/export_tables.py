@@ -1,44 +1,59 @@
-"""Export tables to CSV files with the same column names as the input files.
+"""Export tables from YOUR database to CSV files with the same names and columns as the course data (Task 9 and 10).
 
-    python -m scripts.export_tables --out your_export
-    python -m scripts.export_tables --out your_export --tables journal_entries journal_lines chart_of_accounts
+    python -m scripts.export_tables                 # writes to my_export/
+    python -m scripts.export_tables --out my_export
 
-The folder can then be given to the checker:  python verify_ledgerforge.py checks --data your_export/
+Then run the course checks on your own data, from the 04_Validation_Vault folder of your kit:
+    python verify_ledgerforge.py checks --data "C:\\path\\to\\ledgerforge\\my_export"
 """
 from __future__ import annotations
 
 import argparse
 import csv
+from datetime import date
+from decimal import Decimal
 from pathlib import Path
 
 from sqlalchemy import select
 
-from app import models  # noqa: F401  (registers every table)
-from app.database import Base, SessionLocal
+from app.database import SessionLocal
+from app.models import (Account, Client, Employee, Invoice, InvoiceItem, InvoicePayment, JournalEntry, JournalLine, PayrollItem, PayrollRun)
+
+TABLES = [(Account, "chart_of_accounts"), (JournalEntry, "journal_entries"), (JournalLine, "journal_lines"), (Client, "clients"),
+          (Invoice, "invoices"), (InvoiceItem, "invoice_items"), (InvoicePayment, "invoice_payments"), (Employee, "employees"),
+          (PayrollRun, "payroll_runs"), (PayrollItem, "payroll_items")]
+OUR_OWN_COLUMNS = {"reverses_entry_id"}  # not in the course files
 
 
-def export(out_dir: Path, only: list[str] | None = None) -> dict[str, int]:
-    out_dir.mkdir(parents=True, exist_ok=True)
-    counts = {}
+def cell(value):
+    if value is None:
+        return ""
+    if isinstance(value, Decimal):
+        return f"{value:.2f}" if value == value.quantize(Decimal("0.01")) else str(value)
+    if isinstance(value, date):
+        return value.isoformat()
+    return value
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out", default="my_export")
+    args = parser.parse_args()
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
     with SessionLocal() as db:
-        for table in Base.metadata.sorted_tables:
-            if only and table.name not in only:
-                continue
-            with open(out_dir / f"{table.name}.csv", "w", newline="", encoding="utf-8") as f:
-                writer = csv.writer(f, lineterminator="\n")
-                writer.writerow([c.name for c in table.columns])
-                n = 0
-                for row in db.execute(select(table)):
-                    writer.writerow(["" if v is None else v for v in row])  # NULL -> empty, like the input files
-                    n += 1
-            counts[table.name] = n
-    return counts
+        for model, name in TABLES:
+            columns = [c.name for c in model.__table__.columns if c.name not in OUR_OWN_COLUMNS]
+            with (out / f"{name}.csv").open("w", newline="", encoding="utf-8") as fh:
+                writer = csv.writer(fh)
+                writer.writerow(columns)
+                count = 0
+                for row in db.scalars(select(model)):
+                    writer.writerow([cell(getattr(row, c)) for c in columns])
+                    count += 1
+            print(f"{name:<20}{count:>8} rows")
+    print(f"Saved to {out.resolve()}")
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", required=True, help="folder to write the CSV files into")
-    ap.add_argument("--tables", nargs="*", help="only these tables (default: all)")
-    args = ap.parse_args()
-    for name, n in export(Path(args.out), args.tables).items():
-        print(f"{name:<24}{n:>9} rows")
+    main()

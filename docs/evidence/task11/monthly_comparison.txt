@@ -1,0 +1,6 @@
+Monthly Expense Reconciliation
+Source: data/expenses.csv
+Report: docs/evidence/task11/monthly_spend_report.json
+
+Result: PASS
+All monthly CSV totals match the API report totals.

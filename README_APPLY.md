@@ -1,73 +1,86 @@
-# Tasks 7 and 8 for LedgerForge: how to add them to your project
+# Tasks 9 and 10, final version: how to add them to your project
 
-This zip is an **overlay**: the files below go into your existing `ledgerforge` project folder (same paths).
-It was built on top of the project you sent last (branch `task-6-attendance-leave`, merged to `main`), so Task 6 is untouched.
-Tested: on a fresh copy of your project plus this overlay, `pytest` gives **173 passed**, and
-`verify_ledgerforge.py payroll` gives **7340/7340 = 100.00%**.
+This zip replaces the earlier "Tasks 9 and 10" zip. It contains **everything** for Tasks 9 and 10 (new and changed files), so it is safe to overwrite
+the files you already copied. It fixes the points that were open last time:
 
-## Apply it
+* **Your own first payroll postings:** `python -m scripts.seed --engine-payroll` leaves out the 18 official payroll ledger entries and the payroll
+  **engine** posts every run itself. All five course checks pass on that ledger (check 2 now tests entries that your code made).
+* **Check 1 and check 3 on entries you made:** `python -m scripts.demo_books` runs a small business story (manual entry and its reversal,
+  an invoice paid in two parts, an invoice cancelled by reversal, a draft that never posts). Export afterwards and the checker still gives 5/5.
+* **`available_tables` is included** in `scripts/seed.py` (optional CSV files can be missing, and your existing `test_seed.py` works), so you do not need to add it by hand.
 
-1. In your project folder: `git status` must say "working tree clean". Switch to your Task 7 branch:
-   `git checkout task-7-payroll-engine`
-2. Unzip this file **into the project folder**, overwriting when asked (right click, Extract All, choose the `ledgerforge` folder).
-   Seven existing files are replaced (marked CHANGED below). If you edited any of them after sending me your last zip, run
-   `git diff` first and keep your own edits.
-3. Install the two new libraries (PDF maker and PDF reader for tests): `python -m pip install -r requirements.txt`
-4. Build the new tables and load the data:
-   ```
-   alembic upgrade head
-   python -m scripts.seed
-   ```
-   The count table should end with `payroll_runs 18`, `payroll_items 7340`, `payroll_adjustments 7340`.
-5. Run the engine for every month and compare with the official data:
-   ```
-   python -m scripts.run_payroll
-   ```
-   Expected: `Exact rows ... 7340/7340 = 100.00%`.
-6. Run the course checker from your kit's `04_Validation_Vault` folder:
-   `python verify_ledgerforge.py payroll "C:\Users\Nayana mp\ledgerforge\ledgerforge\docs\evidence\my_payroll.csv"`
-   (use your own path). Expected: `Exact matches ... 7340/7340 = 100.00%`. **Take this screenshot yourself.**
-7. `pytest` should end with `173 passed`.
-8. Start the API (`uvicorn app.main:app --reload`) and open `/docs`. Payroll and payslip endpoints ask for headers:
-   `X-Role: HR` (or `X-Role: EMPLOYEE` plus `X-Employee-Id: EMP-0002`). Try `GET /payslips/EMP-0002/PR-2025-04/pdf`.
+Tested on a fresh copy of your project + the Tasks 7 and 8 zip + this zip: `pytest` gives **240 passed**; the course checks give **5/5** both on the
+official ledger and on the engine-posted ledger with the demo entries.
+
+## Step 0: look after your own work first
+```
+git status
+git add -A
+git commit -m "Save my work before applying the final Tasks 9 and 10 files"
+```
+(Check that `.env` is not listed before `git add -A`.) Then make sure you are on a branch you want, for example `git checkout task-9-ledger`.
+
+## Step 1: put the files in
+Unzip into your project folder and overwrite when asked. Nine existing files are replaced (marked CHANGED below).
+`git diff` afterwards shows exactly what changed, and `git restore <file>` undoes a file you want to keep as it was.
+
+## Step 2: move the old Task 9 and 10 files out of the way (only if you have them)
+Your project had an earlier Task 9 and 10 version that used the name `ChartAccount`. These files still use it and must not stay in `app/`, `scripts/` or `tests/`:
+```
+mkdir old_task9_10 -Force
+foreach ($f in "app/services/invoices.py","tests/test_chart_and_clients.py","tests/test_official_books.py","scripts/show_entry.py") { if (Test-Path $f) { git mv $f "old_task9_10/" } }
+```
+(`check_lop.py` is yours; leave it.) If `git mv` complains that a file is not tracked, use `Move-Item $f old_task9_10/` instead.
+
+## Step 3: rebuild the database (your old one has the old table layout)
+```
+Remove-Item ledgerforge.db
+alembic upgrade head
+python -m scripts.seed
+```
+The count table must end with `chart_of_accounts 47`, `journal_entries 2524`, `journal_lines 6784`, `clients 28`, `invoices 743`,
+`invoice_items 1542`, `invoice_payments 709` and `Seed complete.`
+
+## Step 4: tests
+`pytest` must end with `240 passed`.
+
+## Step 5: evidence, in this order
+```
+python -m scripts.seed --engine-payroll          # your engine posts the 18 payroll runs (journal_entries 2506 then 2524)
+python -m scripts.post_payroll PR-2025-04        # screenshot: the payroll entry as a table, "Engine entry equals the ledger entry: True"
+python -m scripts.demo_books                     # screenshot: your own entries, invoices, check 3 match, trial balance balanced
+python -m scripts.export_tables
+cd "<your kit>\04_Validation_Vault"
+python verify_ledgerforge.py checks --data "C:\Users\Nayana mp\ledgerforge\ledgerforge\my_export"     # screenshot: 5/5 checks passed
+```
+Then start the API (`uvicorn app.main:app --reload`, header `X-Role: ACCOUNTANT` in /docs) and take the screenshots for:
+the unbalanced entry (422), editing `JE-000105` (409), `GET /receivables/reconciliation` (`matches: true`) and `GET /receivables?as_of=2026-09-30` (CL-002 6 invoices 17671562.00).
+Finish with `python -m scripts.seed` again if you want the official ledger back. Add `my_export/` to `.gitignore`.
 
 ## What is in it
+**Task 9:** `app/services/ledger.py`, `app/services/payroll_posting.py`, `app/routers/ledger.py`, migration `0005`, `scripts/post_payroll.py`, `scripts/export_tables.py`, `scripts/demo_books.py`,
+`docs/ledger_rules.md`, tests `test_ledger.py`, `test_payroll_posting.py`, `test_books_from_your_own_code.py`.
+**Task 10:** `app/services/invoicing.py`, `app/routers/invoices.py`, migration `0006`, test `test_invoices.py`, and the seven CSV files in `data/`.
+**CHANGED:** `app/models.py`, `app/schemas.py`, `app/main.py`, `app/security.py`, `app/services/payroll_run.py`, `scripts/seed.py`, `tests/test_migrations.py`, `tests/test_seed.py`, `README.md`.
+**Evidence files** (generated by me from the commands above; replace them with your own screenshots): `docs/evidence/task9_*` and `task10_*`.
 
-**Task 7: payroll engine**
-- NEW `app/services/payroll.py`: the pure engine `calculate_employee_month()`, one function per rule, rules written in the file header
-- NEW `app/services/payroll_run.py`: gathers inputs from Tasks 5 and 6 and runs a month
-- NEW `app/routers/payroll.py`: `GET /payroll/runs`, `/payroll/runs/{run_id}/summary`, `/payroll/{employee_id}/{run_id}` (HR only)
-- NEW `alembic/versions/0004_task_7_payroll_tables.py`; NEW `scripts/run_payroll.py`
-- NEW `data/`: statutory_rates, tax_slabs, tax_parameters, payroll_runs, payroll_items (CSV)
-- NEW tests: `test_payroll_rules.py` (one test per rule, real rows), `test_payroll_engine.py` (all 7,340 rows, run totals, API)
-- NEW docs: `docs/decimal_demo.md`, `docs/evidence/payroll_mismatch_log.md`, `my_payroll.csv`, `verify_payroll_output.txt`
-- CHANGED `app/models.py`, `scripts/seed.py`, `tests/test_migrations.py`, `README.md` (new tables, loader entries, rules section)
+## Requirement check (the task text, item by item)
+| Task text | Where |
+|---|---|
+| Load the chart of accounts, note the types | `chart_of_accounts` table, 47 accounts: ASSET, LIABILITY, EQUITY, INCOME, EXPENSE |
+| `create_journal_entry` refuses debits not equal credits, clear message | `ledger.create_journal_entry`; `docs/evidence/task9_refusals.txt` |
+| Posted entries read-only; corrections by reversal | model guard, API 409, `POST /ledger/entries/{id}/reverse`; `docs/ledger_rules.md` |
+| `account_balance(account, date)` | `ledger.account_balance`, `GET /ledger/accounts/{code}/balance?as_of=` |
+| Post a month of payroll to 5001 to 5005 like the official data | `payroll_posting.post_payroll_run`; all 18 runs equal the official entries; `--engine-payroll` |
+| Export and run check 1 | `scripts/export_tables.py` + course checker |
+| Models and loader for clients, invoices, items, payments | `models.py`, `scripts/seed.py` |
+| Status flow draft, sent, part-paid, paid, overdue, cancelled | `invoicing.py` (`PARTIALLY_PAID` is the part-paid status) |
+| Invoice debits 1100, credits income and tax; payment debits bank, credits receivable | `invoicing.build_invoice_lines`, `record_payment`; reproduces all 687 official invoice entries |
+| Draft and cancelled invoices never post, tested | `tests/test_invoices.py` |
+| Receivables list | `GET /receivables`; `docs/evidence/task10_receivables_list.txt` |
+| Check 3 | `GET /receivables/reconciliation`; course checker |
+| "Think for yourself" (edit rule; cancelled sent invoice) | `docs/ledger_rules.md` |
 
-**Task 8: payslip**
-- NEW `app/services/payslip.py`: payslip data, Indian number format, one-page PDF (ReportLab)
-- NEW `app/routers/payslips.py`: `GET /payslips/{employee_id}/{run_id}` and `.../pdf`
-- NEW `app/security.py`: a header-based STAND-IN for login so "only the owner or HR" can be built and tested (real login is Task 13)
-- NEW `tests/test_payslips.py`; NEW evidence: three sample PDFs and `task8_payslip_comparison.md`
-- CHANGED `app/main.py` (registers the routers), `app/schemas.py` (payroll and payslip shapes), `requirements.txt` (reportlab, pypdf)
-
-## Suggested commits (two tasks, two commits)
-
-```
-git add alembic data scripts app/services/payroll.py app/services/payroll_run.py app/routers/payroll.py app/models.py app/schemas.py ^
-        tests/test_payroll_rules.py tests/test_payroll_engine.py tests/test_migrations.py docs/decimal_demo.md docs/evidence/payroll_mismatch_log.md ^
-        docs/evidence/my_payroll.csv docs/evidence/verify_payroll_output.txt README.md
-git commit -m "Task 7: payroll calculation engine (7340/7340 rows match)"
-git add -A
-git commit -m "Task 8: payslip data, PDF, Indian number format, ownership checks"
-git push --set-upstream origin task-7-payroll-engine
-```
-(In PowerShell write each `git add` on one line, without the `^`.) Check `git status` shows no `.env` before `git add -A`.
-Two commits on one branch is fine; you may also split Task 8 onto its own branch `task-8-payslip` if you prefer.
-
-## Be ready to explain (the demo will ask)
-
-- Why variable pay and other deductions are inputs, not calculated (no data says how they are decided).
-- Why each salary component is rounded before adding (1 paisa differences).
-- Why TDS is worked out on the full monthly fixed gross and then reduced for loss-of-pay days.
-- Why the engine never reads `payroll_items` (it is the answer key), and how the test proves it.
-- Why the header login is only a stand-in and what Task 13 changes.
+## Be ready to explain
+Debit and credit to a friend; why entries are never edited (reversal, then the correct entry); why drafts and cancelled invoices never post;
+why ledger receivable (1100) must equal the open invoices; why a payroll run is posted once; why `--engine-payroll` leaves out the official payroll entries.
