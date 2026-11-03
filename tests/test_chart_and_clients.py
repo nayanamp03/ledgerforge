@@ -2,29 +2,29 @@
 import pytest
 from sqlalchemy import func, select
 
-from app.models import ChartAccount, Client
+from app.models import Account, Client
 
 DEBIT_TYPES = {"ASSET", "EXPENSE"}
 CREDIT_TYPES = {"LIABILITY", "EQUITY", "INCOME"}
-CONTRA = {1590}  # Accumulated Depreciation is an ASSET that behaves like a credit (it reduces the asset)
+CONTRA = {"1590"}  # Accumulated Depreciation is an ASSET that behaves like a credit (it reduces the asset)
 
 
 @pytest.fixture
 def accounts(db):
-    return {a.account_code: a for a in db.scalars(select(ChartAccount))}
+    return {a.account_code: a for a in db.scalars(select(Account))}
 
 
 def test_counts_and_types(db, accounts):
     assert len(accounts) == 47
     roots = sorted(a.account_code for a in accounts.values() if a.parent_code is None)
-    assert roots == [1000, 2000, 3000, 4000, 5000]  # one root per account type
+    assert roots == ["1000", "2000", "3000", "4000", "5000"]  # one root per account type
     by_type = {t: sum(1 for a in accounts.values() if a.account_type == t) for t in ("ASSET", "LIABILITY", "EQUITY", "INCOME", "EXPENSE")}
     assert by_type == {"ASSET": 9, "LIABILITY": 9, "EQUITY": 3, "INCOME": 6, "EXPENSE": 20}
 
 
-def test_account_codes_are_whole_numbers_not_1000_point_0(accounts):
-    assert all(isinstance(code, int) for code in accounts)
-    assert accounts[1001].parent_code == 1000
+def test_account_codes_are_strings_without_decimal_suffix(accounts):
+    assert all(isinstance(code, str) and code.isdigit() for code in accounts)
+    assert accounts["1001"].parent_code == "1000"
 
 
 def test_every_parent_exists_and_is_a_group_of_the_same_type(accounts):
@@ -55,10 +55,10 @@ def test_statement_follows_the_account_type(accounts):
 
 def test_the_accounts_the_later_tasks_post_to_exist_and_can_take_postings(accounts):
     wanted = {
-        1001: "ASSET", 1100: "ASSET",  # bank, receivable (invoices and payments)
-        2100: "LIABILITY", 2110: "LIABILITY", 2120: "LIABILITY", 2130: "LIABILITY", 2140: "LIABILITY", 2200: "LIABILITY",
-        5001: "EXPENSE", 5002: "EXPENSE", 5003: "EXPENSE", 5004: "EXPENSE", 5005: "EXPENSE",  # payroll employer cost
-        4001: "INCOME", 4002: "INCOME", 4003: "INCOME", 4004: "INCOME",
+        "1001": "ASSET", "1100": "ASSET",  # bank, receivable (invoices and payments)
+        "2100": "LIABILITY", "2110": "LIABILITY", "2120": "LIABILITY", "2130": "LIABILITY", "2140": "LIABILITY", "2200": "LIABILITY",
+        "5001": "EXPENSE", "5002": "EXPENSE", "5003": "EXPENSE", "5004": "EXPENSE", "5005": "EXPENSE",  # payroll employer cost
+        "4001": "INCOME", "4002": "INCOME", "4003": "INCOME", "4004": "INCOME",
     }
     for code, kind in wanted.items():
         assert accounts[code].account_type == kind and accounts[code].is_group == "N" and accounts[code].is_active == "Y", code
