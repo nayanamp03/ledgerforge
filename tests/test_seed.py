@@ -71,3 +71,23 @@ def test_a_missing_required_file_is_an_error(tmp_path):
             shutil.copy(f, tmp_path / f.name)
     with pytest.raises(FileNotFoundError):
         seed.available_tables(tmp_path)
+from app.models import Expense, Vendor
+
+
+def test_vendor_and_expense_counts_match_csv_files(db):
+    vendor_csv = pd.read_csv(Path(settings.data_dir) / "vendors.csv", dtype=str)
+    expense_csv = pd.read_csv(Path(settings.data_dir) / "expenses.csv", dtype=str)
+
+    assert db.scalar(select(func.count()).select_from(Vendor)) == len(vendor_csv)
+    assert db.scalar(select(func.count()).select_from(Expense)) == len(expense_csv)
+
+
+def test_expense_ledger_references_are_preserved(db):
+    expense_csv = pd.read_csv(Path(settings.data_dir) / "expenses.csv", dtype=str)
+
+    expense = expense_csv.loc[expense_csv["ledger_entry_id"].ne("")].iloc[0]
+    loaded = db.get(Expense, expense["expense_id"])
+
+    assert loaded is not None
+    assert loaded.ledger_entry_id == expense["ledger_entry_id"]
+    assert loaded.payment_ledger_entry_id == expense["payment_ledger_entry_id"]
