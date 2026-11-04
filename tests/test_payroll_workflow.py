@@ -77,3 +77,81 @@ def test_workflow_failure_rolls_back_database_changes(client, db, monkeypatch):
     assert response.status_code == 409
     db.expire_all()
     assert db.get(PayrollRun, run_id).status == original_status
+
+def test_approval_failure_rolls_back_ledger_posting(client, db, monkeypatch):
+    from datetime import date
+    from decimal import Decimal
+
+    from sqlalchemy import select
+
+    from app.errors import BusinessRuleError
+    from app.models import JournalEntry, JournalLine, PayrollRun
+    from app.routers import payroll_workflow as router
+
+    run_id = "PR-2026-09"
+    entry_id = "JE-RB-00001"
+
+    run = db.get(PayrollRun, run_id)
+    run.status = "PROCESSED"
+    run.journal_entry_id = None
+    run.approved_by = None
+    run.approved_at = None
+    db.commit()
+
+    def fail_after_ledger_post(session, requested_run_id, *, approved_by):
+        run = session.get(PayrollRun, requested_run_id)
+        run.status = "APPROVED"
+        run.journal_entry_id = entry_id
+        run.approved_by = approved_by
+
+        entry = JournalEntry(
+            entry_id=entry_id,
+            entry_date=date(2026, 9, 30),
+            posting_period="2026-09",
+            financial_year="2026-27",
+            description="Simulated payroll posting",
+            source_type="MANUAL",
+            source_id="ROLLBACK-TEST",
+            status="POSTED",
+            total_debit=Decimal("1.00"),
+            total_credit=Decimal("1.00"),
+        )
+        session.add(entry)
+        session.flush()
+
+        session.add(
+            JournalLine(
+                line_id="JL-RB-00001",
+                entry_id=entry_id,
+                line_no=1,
+                account_code="5001",
+                debit=Decimal("1.00"),
+                credit=Decimal("0.00"),
+                cost_center_department_id=None,
+                line_description="Rollback test",
+            )
+        )
+        session.flush()
+
+        raise BusinessRuleError("Simulated failure after ledger posting", 409)
+
+    monkeypatch.setattr(
+        router.svc, "approve_run", fail_after_ledger_post
+    )
+
+    response = client.post(
+        f"/payroll/runs/{run_id}/approve",
+        headers=HR,
+    )
+
+    assert response.status_code == 409
+
+    db.expire_all()
+
+    restored_run = db.get(PayrollRun, run_id)
+    assert restored_run.status == "PROCESSED"
+    assert restored_run.journal_entry_id is None
+    assert restored_run.approved_by is None
+
+    assert db.get(JournalEntry, entry_id) is None
+    assert db.get(JournalLine, "JL-RB-00001") is None

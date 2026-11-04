@@ -47,8 +47,11 @@ def test_a_run_is_posted_from_the_engine_and_matches_the_official_lines(db):
     mine = [(l.account_code, l.cost_center_department_id, l.debit, l.credit, l.line_description) for l in entry_lines(db, entry.entry_id)]
     assert mine == official  # same accounts, departments, amounts, order and wording
     assert entry.description == "Payroll posting PR-2026-09" and entry.entry_date.isoformat() == "2026-09-30" and entry.source_type == "PAYROLL_RUN"
-    assert db.get(PayrollRun, "PR-2026-09").journal_entry_id == entry.entry_id
+    posted_run = db.get(PayrollRun, "PR-2026-09")
 
+    assert posted_run.journal_entry_id == entry.entry_id
+    assert posted_run.idempotency_key is not None
+    assert entry.idempotency_key == posted_run.idempotency_key
 
 def test_a_run_can_only_be_posted_once(client):
     r = client.post("/ledger/payroll/PR-2025-04/post", headers=ACC)

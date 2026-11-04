@@ -61,12 +61,21 @@ def build_payroll_lines(db: Session, run_id: str) -> list[Line]:
 
 def post_payroll_run(db: Session, run_id: str, created_by: str | None) -> JournalEntry:
     run = get_run(db, run_id)
+    if not run.idempotency_key:
+        run.idempotency_key = f"payroll:{run.period_start:%Y-%m}:TASK12"
     if already_posted(db, "PAYROLL_RUN", run_id):
         raise BusinessRuleError(f"Payroll run {run_id} is already posted to the ledger. Reverse that entry first if it was wrong", 409)
     entry = create_journal_entry(
-        db, entry_date=run.period_end, description=f"Payroll posting {run_id}", lines=build_payroll_lines(db, run_id),
-        source_type="PAYROLL_RUN", source_id=run_id, created_by=created_by,
+        db,
+        entry_date=run.period_end,
+        description=f"Payroll posting {run_id}",
+        lines=build_payroll_lines(db, run_id),
+        source_type="PAYROLL_RUN",
+        source_id=run_id,
+        idempotency_key=run.idempotency_key,
+        created_by=created_by,
     )
+
     run.journal_entry_id = entry.entry_id  # link the run to its entry (this is allowed: payroll_runs is not the ledger)
     return entry
 

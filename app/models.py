@@ -378,6 +378,9 @@ class JournalEntry(Base):
     description: Mapped[str] = mapped_column(String(200))
     source_type: Mapped[str] = mapped_column(String(30))
     source_id: Mapped[str] = mapped_column(String(30))
+    idempotency_key: Mapped[str | None] = mapped_column(
+        String(40), nullable=True
+    )
     status: Mapped[str] = mapped_column(String(10))  # POSTED
     total_debit: Mapped[Decimal] = mapped_column(Numeric(16, 2))
     total_credit: Mapped[Decimal] = mapped_column(Numeric(16, 2))
@@ -387,8 +390,14 @@ class JournalEntry(Base):
     # our own link for reversals made by this system (NULL for the entries that came with the dataset)
     reverses_entry_id: Mapped[str | None] = mapped_column(ForeignKey("journal_entries.entry_id"), nullable=True)
 
-    __table_args__ = (Index("ix_journal_entries_source", "source_type", "source_id"),)
-
+    __table_args__ = (
+        Index("ix_journal_entries_source", "source_type", "source_id"),
+        Index(
+            "uq_journal_entries_idempotency_key",
+            "idempotency_key",
+            unique=True,
+        ),
+    )
 
 class JournalLine(Base):
     """One debit or credit line of an entry. IMMUTABLE like its entry."""

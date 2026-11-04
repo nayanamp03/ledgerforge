@@ -195,3 +195,37 @@ def test_database_rejects_duplicate_payroll_ledger_source(db):
             db.flush()
     finally:
         db.rollback()
+
+def test_database_rejects_duplicate_ledger_idempotency_key(db):
+    common = {
+        "entry_date": date(2026, 9, 30),
+        "posting_period": "2026-09",
+        "financial_year": "2026-27",
+        "description": "Idempotency regression test",
+        "source_type": "MANUAL",
+        "status": "POSTED",
+        "total_debit": Decimal("1.00"),
+        "total_credit": Decimal("1.00"),
+        "idempotency_key": "test:duplicate-idempotency-key",
+    }
+
+    first = JournalEntry(
+        entry_id="JE-IDEMP-001",
+        source_id="IDEMPOTENCY-TEST-1",
+        **common,
+    )
+    db.add(first)
+    db.flush()
+
+    duplicate = JournalEntry(
+        entry_id="JE-IDEMP-002",
+        source_id="IDEMPOTENCY-TEST-2",
+        **common,
+    )
+    db.add(duplicate)
+
+    try:
+        with pytest.raises(IntegrityError):
+            db.flush()
+    finally:
+        db.rollback()
