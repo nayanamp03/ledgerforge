@@ -41,8 +41,12 @@ def test_monthly_summary_matches_hand_count(db, employee_id, month, expected):
 
 
 @pytest.mark.parametrize("employee_id, month, expected", HAND_COUNTS)
-def test_api_summary_matches_hand_count(client, employee_id, month, expected):
-    r = client.get(f"/employees/{employee_id}/attendance/summary", params={"month": month})
+def test_api_summary_matches_hand_count(client, auth_headers, employee_id, month, expected):
+    r = client.get(
+        f"/employees/{employee_id}/attendance/summary",
+        params={"month": month},
+        headers=auth_headers("HR"),
+    )
     assert r.status_code == 200
     body = r.json()
     for key, value in expected.items():
@@ -98,27 +102,40 @@ def test_bad_month_is_422(bad):
     assert err.value.status_code == 422
 
 
-def test_api_errors(client):
-    assert client.get("/employees/EMP-0041/attendance/summary", params={"month": "2026-13"}).status_code == 422
-    assert client.get("/employees/EMP-0041/attendance/summary").status_code == 422  # month is required
-    assert client.get("/employees/EMP-9999/attendance/summary", params={"month": "2025-09"}).status_code == 404
-    assert client.get("/employees/EMP-9999/attendance", params={"month": "2025-09"}).status_code == 404
+def test_api_errors(client, auth_headers):
+    hr = auth_headers("HR")
+    assert client.get("/employees/EMP-0041/attendance/summary", params={"month": "2026-13"}, headers=hr).status_code == 422
+    assert client.get("/employees/EMP-0041/attendance/summary", headers=hr).status_code == 422  # month is required
+    assert client.get("/employees/EMP-9999/attendance/summary", params={"month": "2025-09"}, headers=hr).status_code == 404
+    assert client.get("/employees/EMP-9999/attendance", params={"month": "2025-09"}, headers=hr).status_code == 404
 
 
-def test_api_lists_the_days_in_date_order(client):
-    rows = client.get("/employees/EMP-0041/attendance", params={"month": "2025-09"}).json()
+def test_api_lists_the_days_in_date_order(client, auth_headers):
+    rows = client.get(
+        "/employees/EMP-0041/attendance",
+        params={"month": "2025-09"},
+        headers=auth_headers("HR"),
+    ).json()
     assert len(rows) == 22
     dates = [r["attendance_date"] for r in rows]
     assert dates == sorted(dates) and dates[0] == "2025-09-01" and dates[-1] == "2025-09-30"
     assert "date_of_birth" not in rows[0]
 
 
-def test_a_missing_checkout_row_shows_no_hours(client):
-    rows = client.get("/employees/EMP-0144/attendance", params={"month": "2026-05"}).json()
+def test_a_missing_checkout_row_shows_no_hours(client, auth_headers):
+    rows = client.get(
+        "/employees/EMP-0144/attendance",
+        params={"month": "2026-05"},
+        headers=auth_headers("HR"),
+    ).json()
     flagged = [r for r in rows if r["data_quality_flag"] == "MISSING_CHECKOUT"]
     assert len(flagged) == 1 and flagged[0]["check_out"] is None and flagged[0]["hours_worked"] is None
 
 
-def test_a_month_with_no_rows_is_zero_not_an_error(client):
-    body = client.get("/employees/EMP-0041/attendance/summary", params={"month": "2030-01"}).json()
+def test_a_month_with_no_rows_is_zero_not_an_error(client, auth_headers):
+    body = client.get(
+        "/employees/EMP-0041/attendance/summary",
+        params={"month": "2030-01"},
+        headers=auth_headers("HR"),
+    ).json()
     assert body["days_recorded"] == 0 and Decimal(body["present_days"]) == 0 and body["working_days"] == 23

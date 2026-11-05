@@ -1,54 +1,133 @@
-"""A STAND-IN for login (real JWT login and roles come in Task 13 / LF-13).
-
-The caller says who they are with two headers:
-    X-Role:        EMPLOYEE, HR, ACCOUNTANT or ADMIN
-    X-Employee-Id: required for EMPLOYEE (the caller's own id, e.g. EMP-0002)
-
-WARNING: this is NOT secure, because the caller simply states who they are. It exists so the ownership rule
-("only the owner or HR may fetch a payslip") can be built and tested now. Task 13 replaces it with a signed token.
-"""
 from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 
-from fastapi import Depends, Header, HTTPException
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from jose import JWTError, jwt
+from passlib.context import CryptContext
+from sqlalchemy.orm import Session
+
+from app.config import settings
+from app.database import get_db
+from app.models import User
+
+
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
 ROLES = {"EMPLOYEE", "HR", "ACCOUNTANT", "ADMIN"}
-PRIVILEGED = {"HR", "ADMIN"}  # may read any payslip
-FINANCE = {"ACCOUNTANT", "ADMIN"}  # may read and write the books
+PRIVILEGED = {"HR", "ADMIN"}
+FINANCE = {"ACCOUNTANT", "ADMIN"}
+
+password_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+bearer_scheme = HTTPBearer(auto_error=False)
 
 
 @dataclass(frozen=True)
 class Caller:
     role: str
     employee_id: str | None = None
+    user_id: str | None = None
+
+
+def hash_password(password: str) -> str:
+    return password_context.hash(password)
+
+
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    return password_context.verify(plain_password, hashed_password)
+
+
+def create_access_token(user: User) -> str:
+    now = datetime.now(timezone.utc)
+
+    payload = {
+        "sub": user.user_id,
+        "iat": now,
+        "exp": now + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+    }
+
+    return jwt.encode(
+        payload,
+        settings.secret_key,
+        algorithm=ALGORITHM,
+    )
 
 
 def get_caller(
-    x_role: str | None = Header(None, description="EMPLOYEE, HR, ACCOUNTANT or ADMIN (stand-in for login)"),
-    x_employee_id: str | None = Header(None, description="Your own employee id; required when X-Role is EMPLOYEE"),
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    db: Session = Depends(get_db),
 ) -> Caller:
-    if not x_role or x_role.upper() not in ROLES:
-        raise HTTPException(401, "Send the X-Role header: EMPLOYEE, HR, ACCOUNTANT or ADMIN (real login arrives in Task 13)")
-    role = x_role.upper()
-    if role == "EMPLOYEE" and not x_employee_id:
-        raise HTTPException(401, "Employees must also send the X-Employee-Id header")
-    return Caller(role=role, employee_id=x_employee_id)
+    if credentials is None or credentials.scheme.lower() != "bearer":
+        raise HTTPException(
+            status_code=401,
+            detail="Authentication required",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    try:
+        payload = jwt.decode(
+            credentials.credentials,
+            settings.secret_key,
+            algorithms=[ALGORITHM],
+        )
+        user_id = payload.get("sub")
+
+        if not user_id:
+            raise HTTPException(status_code=401, detail="Invalid authentication token")
+
+    except JWTError:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or expired authentication token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    user = db.get(User, user_id)
+
+    if user is None or not user.is_active:
+        raise HTTPException(
+            status_code=401,
+            detail="User account is inactive or does not exist",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    if user.role not in ROLES:
+        raise HTTPException(status_code=403, detail="Invalid user role")
+
+    return Caller(
+        role=user.role,
+        employee_id=user.employee_id,
+        user_id=user.user_id,
+    )
 
 
-def require_hr(caller: Caller = Depends(get_caller)) -> Caller:
-    if caller.role not in PRIVILEGED:
-        raise HTTPException(403, "Only HR may do this")
-    return caller
+def require_roles(*allowed_roles: str):
+    allowed = set(allowed_roles)
+
+    if not allowed or not allowed.issubset(ROLES):
+        raise ValueError("Invalid or empty role configuration")
+
+    def role_dependency(caller: Caller = Depends(get_caller)) -> Caller:
+        if caller.role not in allowed:
+            raise HTTPException(
+                status_code=403,
+                detail="Insufficient permissions",
+            )
+        return caller
+
+    return role_dependency
 
 
-def require_finance(caller: Caller = Depends(get_caller)) -> Caller:
-    """The books are for the accountants (and the admin)."""
-    if caller.role not in FINANCE:
-        raise HTTPException(403, "Only the finance team may do this")
-    return caller
+require_hr = require_roles("HR", "ADMIN")
+require_finance = require_roles("ACCOUNTANT", "ADMIN")
 
 
 def ensure_owner_or_hr(caller: Caller, employee_id: str) -> None:
-    """A payslip may be read by its owner or by HR, nobody else."""
     if caller.role in PRIVILEGED or caller.employee_id == employee_id:
         return
-    raise HTTPException(403, "You may only see your own payslip")
+
+    raise HTTPException(
+        status_code=403,
+        detail="You may only see your own payslip",
+    )

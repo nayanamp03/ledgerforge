@@ -9,6 +9,11 @@ from app.models import SalaryRevision, SalaryStructure
 from app.services.salary import find_salary_date_problems, split_monthly
 
 
+@pytest.fixture(autouse=True)
+def authenticate_as_hr(client, auth_headers):
+    client.headers.update(auth_headers("HR"))
+
+
 def money(x) -> Decimal:
     return Decimal(str(x))
 
@@ -27,7 +32,6 @@ def three_employees_with_raises(db):
             out.append(r)
         if len(out) == 3:
             return out
-
 
 # ------------------------------------------------------------------ the pure rules
 def test_split_monthly_known_example():

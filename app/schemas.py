@@ -632,3 +632,13 @@ class MonthlyExpenseSpend(BaseModel):
     vendor_id: str
     vendor_name: str
     total_spend: Decimal
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    expires_in: int = 1800

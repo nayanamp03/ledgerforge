@@ -8,9 +8,13 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import Department, Employee, EmployeeAssignment
 from ..schemas import DepartmentOut, MemberOut
+from ..security import require_roles
 
-router = APIRouter(prefix="/departments", tags=["departments"])
-
+router = APIRouter(
+    prefix="/departments",
+    tags=["departments"],
+    dependencies=[Depends(require_roles("HR", "ACCOUNTANT", "ADMIN"))],
+)
 
 @router.get("", response_model=list[DepartmentOut])
 def list_departments(db: Session = Depends(get_db)):

@@ -5,10 +5,20 @@ Task 5 (LF-05): SalaryComponent, SalaryRevision, SalaryStructure  (added below)
 
 Money is ALWAYS Numeric/Decimal, never float.
 """
-from datetime import date
+from datetime import date, datetime, timezone
 from decimal import Decimal
 
-from sqlalchemy import Date, ForeignKey, Index, Integer, Numeric, String, event
+from sqlalchemy import (
+    Boolean,
+    Date,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    Numeric,
+    String,
+    event,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .database import Base
@@ -22,6 +32,24 @@ class Department(Base):
     cost_center: Mapped[str] = mapped_column(String(20))
     description: Mapped[str | None] = mapped_column(String(300), nullable=True)
 
+class User(Base):
+    __tablename__ = "users"
+
+    user_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    email: Mapped[str] = mapped_column(String(150), unique=True, index=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    role: Mapped[str] = mapped_column(String(20), index=True)
+    employee_id: Mapped[str | None] = mapped_column(
+        ForeignKey("employees.employee_id"),
+        unique=True,
+        nullable=True,
+    )
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False,
+    )
 
 class Role(Base):
     __tablename__ = "roles"
@@ -211,6 +239,10 @@ class LeaveRequest(Base):
     status: Mapped[str] = mapped_column(String(12))  # Pending / Approved / Rejected / Cancelled
     applied_on: Mapped[date] = mapped_column(Date)
     approver_id: Mapped[str | None] = mapped_column(ForeignKey("employees.employee_id"), nullable=True)
+    decided_by_user_id: Mapped[str | None] = mapped_column(
+        ForeignKey("users.user_id"),
+        nullable=True,
+)
     decided_on: Mapped[date | None] = mapped_column(Date, nullable=True)  # NULL while Pending
 
     __table_args__ = (Index("ix_leave_requests_employee_dates", "employee_id", "start_date", "end_date"),)
