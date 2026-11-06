@@ -1,34 +1,33 @@
 from fastapi import status
 from sqlalchemy import select
 
-HR = {"X-Role": "HR", "X-Employee-Id": "U-0099"}
-FINANCE = {"X-Role": "ACCOUNTANT", "X-Employee-Id": "U-0099"}
-
-
-def test_cannot_process_already_paid_run(client):
+def test_cannot_process_already_paid_run(client, auth_headers):
     response = client.post(
-        "/payroll/runs/PR-2025-04/process", headers=HR
+        "/payroll/runs/PR-2025-04/process",
+        headers=auth_headers("HR"),
     )
     assert response.status_code == status.HTTP_409_CONFLICT
 
 
-def test_cannot_approve_already_paid_run(client):
+def test_cannot_approve_already_paid_run(client, auth_headers):
     response = client.post(
-        "/payroll/runs/PR-2025-04/approve", headers=HR
+        "/payroll/runs/PR-2025-04/approve",
+        headers=auth_headers("HR"),
     )
     assert response.status_code == status.HTTP_409_CONFLICT
 
 
-def test_cannot_pay_already_paid_run(client):
+def test_cannot_pay_already_paid_run(client, auth_headers):
     response = client.post(
         "/payroll/runs/PR-2025-04/pay",
         params={"paid_date": "2025-05-01"},
-        headers=FINANCE,
+        headers=auth_headers("ACCOUNTANT"),
     )
+
     assert response.status_code == status.HTTP_409_CONFLICT
 
 
-def test_reverse_paid_run(client, db):
+def test_reverse_paid_run(client, db, auth_headers):
     from app.models import JournalEntry, PayrollRun
 
     run = db.get(PayrollRun, "PR-2025-04")
@@ -41,7 +40,7 @@ def test_reverse_paid_run(client, db):
             "reason": "Task 12 reversal test",
             "reversal_date": "2026-11-04",
         },
-        headers=FINANCE,
+        headers=auth_headers("ACCOUNTANT"),
     )
     assert response.status_code == 200, response.text
 
@@ -53,7 +52,9 @@ def test_reverse_paid_run(client, db):
     ).one()
     assert reversal.total_debit == reversal.total_credit
 
-def test_workflow_failure_rolls_back_database_changes(client, db, monkeypatch):
+def test_workflow_failure_rolls_back_database_changes(
+    client, db, monkeypatch, auth_headers
+):
     from app.errors import BusinessRuleError
     from app.models import PayrollRun
     from app.routers import payroll_workflow as router
@@ -71,14 +72,16 @@ def test_workflow_failure_rolls_back_database_changes(client, db, monkeypatch):
 
     response = client.post(
         f"/payroll/runs/{run_id}/process",
-        headers={"X-Role": "HR"},
+        headers=auth_headers("HR"),
     )
 
     assert response.status_code == 409
     db.expire_all()
     assert db.get(PayrollRun, run_id).status == original_status
 
-def test_approval_failure_rolls_back_ledger_posting(client, db, monkeypatch):
+def test_approval_failure_rolls_back_ledger_posting(
+    client, db, monkeypatch, auth_headers
+):
     from datetime import date
     from decimal import Decimal
 
@@ -141,7 +144,7 @@ def test_approval_failure_rolls_back_ledger_posting(client, db, monkeypatch):
 
     response = client.post(
         f"/payroll/runs/{run_id}/approve",
-        headers=HR,
+        headers=auth_headers("HR"),
     )
 
     assert response.status_code == 409

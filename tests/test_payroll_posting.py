@@ -8,7 +8,6 @@ from app.services.ledger import entry_lines
 from app.services.payroll_posting import build_payroll_lines, compare_with_posted, post_payroll_run
 
 D = Decimal
-ACC = {"X-Role": "ACCOUNTANT"}
 
 
 def test_engine_posting_equals_the_official_entry_for_every_run(db):
@@ -53,13 +52,33 @@ def test_a_run_is_posted_from_the_engine_and_matches_the_official_lines(db):
     assert posted_run.idempotency_key is not None
     assert entry.idempotency_key == posted_run.idempotency_key
 
-def test_a_run_can_only_be_posted_once(client):
-    r = client.post("/ledger/payroll/PR-2025-04/post", headers=ACC)
+
+def test_a_run_can_only_be_posted_once(client, auth_headers):
+    r = client.post(
+        "/ledger/payroll/PR-2025-04/post",
+        headers=auth_headers("ACCOUNTANT"),
+    )
     assert r.status_code == 409 and "already posted" in r.json()["detail"]
 
 
-def test_preview_endpoint_and_404(client):
-    p = client.get("/ledger/payroll/PR-2025-04/preview", headers=ACC).json()
-    assert p == {"run_id": "PR-2025-04", "posted": True, "entry_id": "JE-000105", "matches_posted": True, "engine_lines": 43}
-    assert client.get("/ledger/payroll/PR-1999-01/preview", headers=ACC).status_code == 404
-    assert client.post("/ledger/payroll/PR-1999-01/post", headers=ACC).status_code == 404
+def test_preview_endpoint_and_404(client, auth_headers):
+    headers = auth_headers("ACCOUNTANT")
+    p = client.get(
+        "/ledger/payroll/PR-2025-04/preview",
+        headers=headers,
+    ).json()
+    assert p == {
+        "run_id": "PR-2025-04",
+        "posted": True,
+        "entry_id": "JE-000105",
+        "matches_posted": True,
+        "engine_lines": 43,
+    }
+    assert client.get(
+        "/ledger/payroll/PR-1999-01/preview",
+        headers=headers,
+    ).status_code == 404
+    assert client.post(
+        "/ledger/payroll/PR-1999-01/post",
+        headers=headers,
+    ).status_code == 404

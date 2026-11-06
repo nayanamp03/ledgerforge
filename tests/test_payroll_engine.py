@@ -11,8 +11,6 @@ FIELDS = [
     "special_allowance", "earned_fixed_pay", "overtime_hours_paid", "overtime_pay", "variable_pay", "gross_pay", "pf_employee",
     "esi_employee", "professional_tax", "tds", "other_deductions", "total_deductions", "net_pay", "pf_employer", "esi_employer", "employer_cost",
 ]
-HR = {"X-Role": "HR"}
-
 
 def all_results(db):
     out = {}
@@ -59,36 +57,69 @@ def test_engine_never_reads_the_answer_key(db):
 
 
 # ---------------------------------------------------------------- API
-def test_payroll_endpoints_need_hr(client):
+def test_payroll_endpoints_need_hr(client, auth_headers):
     assert client.get("/payroll/runs").status_code == 401
-    assert client.get("/payroll/runs", headers={"X-Role": "EMPLOYEE", "X-Employee-Id": "EMP-0002"}).status_code == 403
-    assert client.get("/payroll/runs", headers={"X-Role": "HR"}).status_code == 200
 
+    assert client.get(
+        "/payroll/runs",
+        headers=auth_headers("EMPLOYEE", "EMP-0002"),
+    ).status_code == 403
 
-def test_runs_list(client):
-    runs = client.get("/payroll/runs", headers=HR).json()
+    assert client.get(
+        "/payroll/runs",
+        headers=auth_headers("HR"),
+    ).status_code == 200
+
+def test_runs_list(client, auth_headers):
+    runs = client.get(
+    "/payroll/runs",
+    headers=auth_headers("HR"),
+).json()
     assert len(runs) == 18 and runs[0]["run_id"] == "PR-2025-04" and runs[-1]["run_id"] == "PR-2026-09"
 
 
-def test_run_summary_equals_official_totals(client):
-    s = client.get("/payroll/runs/PR-2025-04/summary", headers=HR).json()
+def test_run_summary_equals_official_totals(client, auth_headers):
+    s = client.get(
+    "/payroll/runs/PR-2025-04/summary",
+    headers=auth_headers("HR"),
+).json()
     assert s["employees"] == s["official_employees"] == 386 and s["matches_official"] is True
     assert Decimal(s["net_pay"]) == Decimal(s["official_net_pay"]) == Decimal("46035111.16")
-    assert client.get("/payroll/runs/PR-1999-01/summary", headers=HR).status_code == 404
+    assert client.get(
+        "/payroll/runs/PR-1999-01/summary",
+        headers=auth_headers("HR"),
+    ).status_code == 404
 
 
-def test_one_employee_month_with_explanation(client):
-    r = client.get("/payroll/EMP-0002/PR-2025-04", headers=HR).json()
+def test_one_employee_month_with_explanation(client, auth_headers):
+    r = client.get(
+    "/payroll/EMP-0002/PR-2025-04",
+    headers=auth_headers("HR"),
+).json()
     assert Decimal(r["tds"]) == Decimal("18625.79") and Decimal(r["net_pay"]) == Decimal("158504.61")
     assert Decimal(r["variable_pay"]) == Decimal("34670.40") and len(r["explanation"]) == 8
 
 
-def test_part_month_joiner_is_paid_only_for_days_employed(client):
-    r = client.get("/payroll/EMP-0319/PR-2025-04", headers=HR).json()  # joined during April 2025
+def test_part_month_joiner_is_paid_only_for_days_employed(client, auth_headers):
+    r = client.get(
+    "/payroll/EMP-0319/PR-2025-04",
+    headers=auth_headers("HR"),
+).json()  # joined during April 2025
     assert r["days_employed"] == 7 and Decimal(r["payable_days"]) == 7 and Decimal(r["earned_fixed_pay"]) == Decimal("8783.60")
 
 
-def test_payroll_404s(client):
-    assert client.get("/payroll/EMP-9999/PR-2025-04", headers=HR).status_code == 404
-    assert client.get("/payroll/EMP-0002/PR-1999-01", headers=HR).status_code == 404
-    assert client.get("/payroll/EMP-0319/PR-2025-03", headers=HR).status_code == 404  # no such run
+def test_payroll_404s(client, auth_headers):
+    assert client.get(
+        "/payroll/EMP-9999/PR-2025-04",
+        headers=auth_headers("HR"),
+    ).status_code == 404
+
+    assert client.get(
+        "/payroll/EMP-0002/PR-1999-01",
+        headers=auth_headers("HR"),
+    ).status_code == 404
+
+    assert client.get(
+        "/payroll/EMP-0319/PR-2025-03",
+        headers=auth_headers("HR"),
+    ).status_code == 404

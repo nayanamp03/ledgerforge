@@ -44,3 +44,6 @@ Each month was counted from the raw rows of `data/attendance.csv` (shown with
 
 All 24 comparisons match. The three months cover a plain month, a missing check-out in a month with a holiday,
 and a loss-of-pay day in a month with two holidays.
+
+
+

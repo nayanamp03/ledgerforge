@@ -1,0 +1,4 @@
+client_id,client_name,open_invoices,balance_due,overdue_amount,oldest_due_date
+CL-002,BlueRiver Logistics Ltd,6,17671562.00,806648.00,2026-10-18
+CL-016,Triveni Steel Industries,4,14464440.00,14464440.00,2025-07-19
+CL-008,Coromandel Auto Components,5,14211212.00,12625292.00,2026-10-03
