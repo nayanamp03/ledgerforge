@@ -1,6 +1,6 @@
 """Task 3: the loader fills the tables, can be re-run, and never leaves a half-loaded database."""
-from pathlib import Path
 import shutil
+from pathlib import Path
 
 import pandas as pd
 import pytest
@@ -53,3 +53,21 @@ def test_manager_links_survive_the_two_step_employee_load(db):
 def test_integrity_checks_pass(db):
     results = seed.integrity_checks(db)
     assert results and all(ok for _, ok, _ in results)
+
+
+def test_optional_files_that_are_missing_are_skipped_with_their_children(tmp_path):
+    for f in Path(settings.data_dir).glob("*.csv"):
+        if f.name not in ("invoices.csv", "journal_entries.csv"):
+            shutil.copy(f, tmp_path / f.name)
+    names = [n for _, n in seed.available_tables(tmp_path)]
+    assert "invoices" not in names and "invoice_items" not in names and "invoice_payments" not in names  # parent missing -> children skipped
+    assert "journal_entries" not in names and "journal_lines" not in names
+    assert "chart_of_accounts" in names and "clients" in names
+
+
+def test_a_missing_required_file_is_an_error(tmp_path):
+    for f in Path(settings.data_dir).glob("*.csv"):
+        if f.name != "departments.csv":
+            shutil.copy(f, tmp_path / f.name)
+    with pytest.raises(FileNotFoundError):
+        seed.available_tables(tmp_path)

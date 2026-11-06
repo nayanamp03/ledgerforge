@@ -58,8 +58,8 @@ def _valid_on(row, day: date) -> bool:
     return row.effective_from <= day and (row.effective_to is None or row.effective_to >= day)
 
 
-def gather_inputs(db: Session, run: PayrollRun, employee_ids: list[str] | None = None) -> list[tuple[Employee, PayrollInput, str]]:
-    """One PayrollInput per employee who worked in the run's period. Returns (employee, input, role_id)."""
+def gather_inputs(db: Session, run: PayrollRun, employee_ids: list[str] | None = None) -> list[tuple[Employee, PayrollInput, str, str]]:
+    """One PayrollInput per employee who worked in the run's period. Returns (employee, input, role_id, department_id)."""
     start, end = run.period_start, run.period_end
     stmt = select(Employee).where(Employee.hire_date <= end, (Employee.exit_date.is_(None)) | (Employee.exit_date >= start))
     if employee_ids is not None:
@@ -103,8 +103,10 @@ def gather_inputs(db: Session, run: PayrollRun, employee_ids: list[str] | None =
         comps = {r.component_id: r.monthly_amount for r in structures[emp.employee_id] if _valid_on(r, anchor) and r.component_id in COMPONENT_ORDER}
         if not comps:
             raise BusinessRuleError(f"{emp.employee_id} has no salary structure on {anchor}", 422)
-        role_rows = [a for a in assignments[emp.employee_id] if _valid_on(a, anchor)]
+        # the role and department (cost centre) are the ones in force on the LAST day the person worked in the month
+        role_rows = [a for a in assignments[emp.employee_id] if _valid_on(a, last)]
         role_id = role_rows[0].role_id if role_rows else emp.role_id
+        department_id = role_rows[0].department_id if role_rows else emp.department_id  # the cost centre
         summary = summarize(attendance.get(emp.employee_id, []))
         adj = adjustments.get(emp.employee_id)
         out.append(
@@ -118,6 +120,7 @@ def gather_inputs(db: Session, run: PayrollRun, employee_ids: list[str] | None =
                     statutory_applicable=emp.pf_applicable == "Y",
                 ),
                 role_id,
+                department_id,
             )
         )
     return out
@@ -134,7 +137,14 @@ def calculate_run(db: Session, run_id: str, employee_ids: list[str] | None = Non
     """Run the engine for every employee of a run. Returns [(role_id, result), ...]."""
     run = get_run(db, run_id)
     rates, tax = load_rules(db, financial_year_of(run.period_start))
-    return [(role_id, calculate_employee_month(inp, rates, tax)) for _emp, inp, role_id in gather_inputs(db, run, employee_ids)]
+    return [(role_id, calculate_employee_month(inp, rates, tax)) for _emp, inp, role_id, _dept in gather_inputs(db, run, employee_ids)]
+
+
+def calculate_run_by_department(db: Session, run_id: str) -> list[tuple[str, PayrollResult]]:
+    """Like calculate_run, but returns (department_id, result): the ledger posts payroll cost per department."""
+    run = get_run(db, run_id)
+    rates, tax = load_rules(db, financial_year_of(run.period_start))
+    return [(dept, calculate_employee_month(inp, rates, tax)) for _emp, inp, _role, dept in gather_inputs(db, run)]
 
 
 def calculate_one(db: Session, employee_id: str, run_id: str) -> tuple[str, PayrollResult]:
