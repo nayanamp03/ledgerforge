@@ -1,4 +1,4 @@
-"""Ledger endpoints (Task 9 / LF-09). There is deliberately NO edit and NO delete for journal entries."""
+"""Ledger endpoints (Task 9 / LF-09). Finance team only (stand-in roles, see app/security.py)."""
 from datetime import date
 
 from fastapi import APIRouter, Depends, Query
@@ -6,94 +6,116 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..errors import not_found
-from ..models import ChartAccount, JournalEntry, JournalLine
-from ..schemas import (
-    AccountOut, BalanceOut, JournalEntryIn, JournalEntryOut, JournalEntryHead, JournalLineOut, Page, ReversalIn, TrialBalanceOut,
-)
+from ..errors import BusinessRuleError
+from ..models import Account, JournalEntry
+from ..schemas import (AccountBalanceOut, AccountOut, JournalEntryIn, JournalEntryListItem, JournalEntryOut, Page, PayrollPostingOut, ReverseIn,
+                       TrialBalanceOut)
+from ..security import Caller, require_finance
 from ..services import ledger as svc
+from ..services import payroll_posting as payroll_svc
 
-router = APIRouter(tags=["ledger"])
-
-
-def _entry_out(db: Session, entry: JournalEntry) -> JournalEntryOut:
-    head = JournalEntryHead.model_validate(entry).model_dump()
-    return JournalEntryOut(**head, lines=[JournalLineOut.model_validate(l) for l in svc.lines_of(db, entry.entry_id)])
+router = APIRouter(prefix="/ledger", tags=["ledger"], dependencies=[Depends(require_finance)])
+EDIT_REFUSAL = "Posted entries cannot be edited or deleted. Post a reversal with POST /ledger/entries/{entry_id}/reverse, then post the correct entry."
 
 
-@router.get("/accounts", response_model=list[AccountOut], summary="Chart of accounts")
-def list_accounts(
-    account_type: str | None = Query(None, description="ASSET, LIABILITY, EQUITY, INCOME or EXPENSE"),
-    postable_only: bool = Query(False, description="Hide the group headings"),
-    db: Session = Depends(get_db),
-):
-    stmt = select(ChartAccount).order_by(ChartAccount.account_code)
-    if account_type:
-        stmt = stmt.where(ChartAccount.account_type == account_type.upper())
-    if postable_only:
-        stmt = stmt.where(ChartAccount.is_group == "N")
-    return db.scalars(stmt).all()
+def entry_out(db: Session, entry: JournalEntry) -> JournalEntryOut:
+    out = JournalEntryOut.model_validate(entry)
+    out.lines = [l for l in svc.entry_lines(db, entry.entry_id)]
+    return out
 
 
-@router.get("/accounts/{account_code}/balance", response_model=BalanceOut, summary="Balance of an account on a date")
-def get_balance(account_code: int, on: date | None = Query(None, description="Count entries dated on or before this day"), db: Session = Depends(get_db)):
-    return svc.account_balance(db, account_code, on)
+def who(caller: Caller) -> str:
+    return caller.employee_id or caller.role
 
 
-@router.get("/ledger/trial-balance", response_model=TrialBalanceOut, summary="Trial balance and the accounting equation")
-def get_trial_balance(on: date | None = Query(None), db: Session = Depends(get_db)):
-    return svc.trial_balance(db, on)
+@router.get("/accounts", response_model=list[AccountOut], summary="The chart of accounts")
+def list_accounts(db: Session = Depends(get_db)):
+    return db.scalars(select(Account).order_by(Account.account_code)).all()
 
 
-@router.post("/journal-entries", response_model=JournalEntryOut, status_code=201, summary="Post a manual journal (refused if debits and credits differ)")
-def post_manual_entry(body: JournalEntryIn, db: Session = Depends(get_db)):
-    try:
-        lines = [svc.LineIn(l.account_code, l.debit, l.credit, l.cost_center_department_id, l.description) for l in body.lines]
-        entry = svc.create_journal_entry(
-            db, lines, body.entry_date, body.description, "MANUAL", svc.next_manual_source_id(db), body.created_by
-        )
-        db.commit()
-    except Exception:
-        db.rollback()  # all or nothing
-        raise
-    return _entry_out(db, entry)
+@router.get("/accounts/{account_code}/balance", response_model=AccountBalanceOut, summary="Balance of an account on a date")
+def balance(account_code: str, as_of: date | None = Query(None, description="Default: everything posted so far"), db: Session = Depends(get_db)):
+    return svc.account_balance(db, account_code, as_of)
 
 
-@router.get("/journal-entries", response_model=Page[JournalEntryHead], summary="List journal entries")
-def list_entries(
-    source_type: str | None = Query(None),
-    posting_period: str | None = Query(None, description="YYYY-MM"),
-    account_code: int | None = Query(None, description="Only entries that touch this account"),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1, le=100),
-    db: Session = Depends(get_db),
-):
+@router.get("/trial-balance", response_model=TrialBalanceOut, summary="Every account's debits and credits, and the accounting equation")
+def trial_balance(as_of: date | None = Query(None), db: Session = Depends(get_db)):
+    return svc.trial_balance(db, as_of)
+
+
+@router.get("/entries", response_model=Page[JournalEntryListItem], summary="List journal entries")
+def list_entries(source_type: str | None = Query(None, max_length=30), from_date: date | None = None, to_date: date | None = None,
+                 page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100), db: Session = Depends(get_db)):
     stmt = select(JournalEntry)
     if source_type:
-        stmt = stmt.where(JournalEntry.source_type == source_type.upper())
-    if posting_period:
-        stmt = stmt.where(JournalEntry.posting_period == posting_period)
-    if account_code is not None:
-        stmt = stmt.where(JournalEntry.entry_id.in_(select(JournalLine.entry_id).where(JournalLine.account_code == account_code)))
+        stmt = stmt.where(JournalEntry.source_type == source_type)
+    if from_date:
+        stmt = stmt.where(JournalEntry.entry_date >= from_date)
+    if to_date:
+        stmt = stmt.where(JournalEntry.entry_date <= to_date)
     total = db.scalar(select(func.count()).select_from(stmt.subquery()))
     items = db.scalars(stmt.order_by(JournalEntry.entry_id).limit(page_size).offset((page - 1) * page_size)).all()
-    return Page[JournalEntryHead](items=items, total=total, page=page, page_size=page_size, pages=-(-total // page_size))
+    return Page[JournalEntryListItem](items=items, total=total, page=page, page_size=page_size, pages=-(-total // page_size))
 
 
-@router.get("/journal-entries/{entry_id}", response_model=JournalEntryOut, summary="One entry with all its lines")
+@router.get("/entries/{entry_id}", response_model=JournalEntryOut, summary="One entry with its lines")
 def get_entry(entry_id: str, db: Session = Depends(get_db)):
-    entry = db.get(JournalEntry, entry_id)
-    if entry is None:
-        raise not_found("Journal entry")
-    return _entry_out(db, entry)
+    return entry_out(db, svc.get_entry(db, entry_id))
 
 
-@router.post("/journal-entries/{entry_id}/reverse", response_model=JournalEntryOut, status_code=201, summary="Correct a posted entry by posting its mirror image")
-def reverse_entry(entry_id: str, body: ReversalIn, db: Session = Depends(get_db)):
+@router.post("/entries", response_model=JournalEntryOut, status_code=201, summary="Post a manual entry (refused unless debits equal credits)")
+def post_entry(body: JournalEntryIn, caller: Caller = Depends(require_finance), db: Session = Depends(get_db)):
     try:
-        entry = svc.reverse_journal_entry(db, entry_id, body.created_by, body.reason, body.entry_date)
+        entry = svc.create_journal_entry(
+            db, entry_date=body.entry_date, description=body.description, created_by=who(caller),
+            lines=[svc.Line(l.account_code, l.debit, l.credit, l.cost_center, l.description) for l in body.lines],
+        )
         db.commit()
     except Exception:
         db.rollback()
         raise
-    return _entry_out(db, entry)
+    return entry_out(db, entry)
+
+
+@router.patch("/entries/{entry_id}", summary="Refused: posted entries are read-only")
+def refuse_patch(entry_id: str):
+    raise BusinessRuleError(EDIT_REFUSAL, 409)
+
+
+@router.put("/entries/{entry_id}", summary="Refused: posted entries are read-only")
+def refuse_put(entry_id: str):
+    raise BusinessRuleError(EDIT_REFUSAL, 409)
+
+
+@router.delete("/entries/{entry_id}", summary="Refused: posted entries are read-only")
+def refuse_delete(entry_id: str):
+    raise BusinessRuleError(EDIT_REFUSAL, 409)
+
+
+@router.post("/entries/{entry_id}/reverse", response_model=JournalEntryOut, status_code=201, summary="Correct an entry by posting its mirror image")
+def reverse(entry_id: str, body: ReverseIn, caller: Caller = Depends(require_finance), db: Session = Depends(get_db)):
+    try:
+        original = svc.get_entry(db, entry_id)
+        entry = svc.reverse_entry(db, entry_id, entry_date=body.entry_date or original.entry_date, created_by=who(caller), reason=body.reason)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    return entry_out(db, entry)
+
+
+@router.get("/payroll/{run_id}/preview", response_model=PayrollPostingOut, summary="Would the engine's payroll posting equal what the ledger holds?")
+def payroll_preview(run_id: str, db: Session = Depends(get_db)):
+    payroll_svc.get_run(db, run_id)
+    return payroll_svc.compare_with_posted(db, run_id)
+
+
+@router.post("/payroll/{run_id}/post", response_model=JournalEntryOut, status_code=201, summary="Post a payroll run from the engine's figures (once only)")
+def payroll_post(run_id: str, caller: Caller = Depends(require_finance), db: Session = Depends(get_db)):
+    try:
+        entry = payroll_svc.post_payroll_run(db, run_id, who(caller))
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    return entry_out(db, entry)

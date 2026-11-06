@@ -171,10 +171,19 @@ def test_my_invoice_arithmetic_agrees_with_all_743_official_invoices(db):
 
 # ------------------------------------------------------------------ the API on the official books
 def test_api_on_the_official_books(client):
-    tb = client.get("/ledger/trial-balance").json()
+    headers = {"X-Role": "ACCOUNTANT"}
+
+    tb = client.get("/ledger/trial-balance", headers=headers).json()
     assert tb["balanced"] and tb["equation"]["holds"]
-    assert client.get("/receivables/reconciliation").json() == {
-        "ledger_receivable": "139394278.00", "open_invoices_total": "139394278.00", "difference": "0.00", "matches": True,
+
+    assert client.get(
+        "/receivables/reconciliation", headers=headers
+    ).json() == {
+        "ledger_receivable_1100": "139394278.00",
+        "open_invoices_balance_due": "139394278.00",
+        "difference": "0.00",
+        "matches": True,
+        "open_invoice_count": 62,
     }
     rec = client.get("/payroll/ledger-reconciliation", headers=HR).json()
     assert rec["posted"] == 18 and rec["all_match"] and Decimal(str(rec["largest_difference"])) == 0

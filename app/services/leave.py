@@ -140,18 +140,35 @@ def apply_leave(
     return req
 
 
-def _pending_request_and_approver(db: Session, request_id: str, approver_id: str) -> LeaveRequest:
+def _pending_request_and_approver(
+    db: Session,
+    request_id: str,
+    approver_id: str | None,
+) -> LeaveRequest:
     req = _request_or_404(db, request_id)
+
     if req.status != PENDING:
-        raise BusinessRuleError(f"Only Pending requests can be decided; this one is {req.status}", 409)
-    if db.get(Employee, approver_id) is None:
-        raise not_found("Approver")
-    if approver_id == req.employee_id:
-        raise BusinessRuleError("Nobody can decide their own leave request")
+        raise BusinessRuleError(
+            f"Only Pending requests can be decided; this one is {req.status}",
+            409,
+        )
+
+    if approver_id is not None:
+        if db.get(Employee, approver_id) is None:
+            raise not_found("Approver")
+
+        if approver_id == req.employee_id:
+            raise BusinessRuleError("Nobody can decide their own leave request")
+
     return req
 
-
-def approve_leave(db: Session, request_id: str, approver_id: str, decided_on: date | None = None) -> LeaveRequest:
+def approve_leave(
+    db: Session,
+    request_id: str,
+    approver_id: str | None = None,
+    decided_on: date | None = None,
+    decided_by_user_id: str | None = None,
+) -> LeaveRequest:
     """Approve a Pending request and reduce the balance. Does NOT commit."""
     req = _pending_request_and_approver(db, request_id, approver_id)
 
@@ -163,17 +180,26 @@ def approve_leave(db: Session, request_id: str, approver_id: str, decided_on: da
         setattr(balance, balance_col, getattr(balance, balance_col) - req.days)
 
     req.status = APPROVED
+    
     req.approver_id = approver_id
+    req.decided_by_user_id = decided_by_user_id
     req.decided_on = decided_on or date.today()
     db.flush()
     return req
 
 
-def reject_leave(db: Session, request_id: str, approver_id: str, decided_on: date | None = None) -> LeaveRequest:
+def reject_leave(
+    db: Session,
+    request_id: str,
+    approver_id: str | None = None,
+    decided_on: date | None = None,
+    decided_by_user_id: str | None = None,
+) -> LeaveRequest:
     """Reject a Pending request. The balance is not touched. Does NOT commit."""
     req = _pending_request_and_approver(db, request_id, approver_id)
     req.status = REJECTED
     req.approver_id = approver_id
+    req.decided_by_user_id = decided_by_user_id
     req.decided_on = decided_on or date.today()
     db.flush()
     return req

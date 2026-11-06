@@ -44,17 +44,18 @@ def money(x: Decimal) -> Decimal:
 # ------------------------------------------------------------------ rule books (loaded from the database)
 @dataclass(frozen=True)
 class Rates:
-    pf_employee_rate: Decimal = Decimal("12")  # percent of basic
-    pf_employer_rate: Decimal = Decimal("12")
-    pf_wage_ceiling: Decimal = Decimal("15000")
-    esi_employee_rate: Decimal = Decimal("0.75")  # percent of gross
-    esi_employer_rate: Decimal = Decimal("3.25")
-    esi_wage_limit: Decimal = Decimal("21000")
-    pt_monthly: Decimal = Decimal("200")
-    pt_gross_threshold: Decimal = Decimal("25000")
-    ot_multiplier: Decimal = Decimal("2")
-    ot_monthly_cap_hours: Decimal = Decimal("50")
-    working_hours_per_month: Decimal = Decimal("208")
+    # Task 14: NO default numbers. Every value is read from the statutory_rates table (see payroll_run.load_rules).
+    pf_employee_rate: Decimal  # percent of basic
+    pf_employer_rate: Decimal
+    pf_wage_ceiling: Decimal
+    esi_employee_rate: Decimal  # percent of gross
+    esi_employer_rate: Decimal
+    esi_wage_limit: Decimal
+    pt_monthly: Decimal
+    pt_gross_threshold: Decimal
+    ot_multiplier: Decimal
+    ot_monthly_cap_hours: Decimal
+    working_hours_per_month: Decimal
 
     @classmethod
     def from_mapping(cls, values: Mapping[str, Decimal]) -> "Rates":
@@ -78,10 +79,11 @@ class Slab:
 class TaxRules:
     """Slabs of ONE financial year plus the tax parameters."""
 
+    # Task 14: NO default numbers. Slabs come from tax_slabs, the rest from tax_parameters, both dated.
     slabs: tuple[Slab, ...]
-    standard_deduction: Decimal = Decimal("75000")
-    rebate_threshold: Decimal = Decimal("1200000")
-    cess_percent: Decimal = Decimal("4")
+    standard_deduction: Decimal
+    rebate_threshold: Decimal
+    cess_percent: Decimal
 
 
 # ------------------------------------------------------------------ input and output
@@ -135,6 +137,7 @@ class PayrollResult:
     esi_employer: Decimal
     employer_cost: Decimal
     steps: tuple[str, ...] = field(default=(), compare=False)  # plain-English explanation of the figures
+    tax_steps: tuple[str, ...] = field(default=(), compare=False)  # Task 14: how the TDS was reached (yearly tax -> monthly)
 
 
 # ------------------------------------------------------------------ the rules, one function each
@@ -174,25 +177,57 @@ def professional_tax(gross_pay: Decimal, rates: Rates) -> Decimal:
     return money(rates.pt_monthly) if Decimal(gross_pay) >= rates.pt_gross_threshold else ZERO
 
 
-def annual_tax(taxable_income: Decimal, tax: TaxRules) -> Decimal:
-    """Yearly tax including cess, NOT rounded (rounding happens once, on the monthly figure)."""
+MONTHS_PER_YEAR = Decimal(12)  # a fact of the calendar, not a tax rule
+
+
+@dataclass(frozen=True)
+class TaxBreakdown:
+    """Every step of the yearly tax, so it can be shown, explained and tested. Amounts are NOT rounded."""
+
+    taxable_income: Decimal  # yearly pay - standard deduction (never below zero)
+    slab_tax: Decimal  # tax from the slabs, before rebate and cess
+    rebate: Decimal  # tax removed because taxable income is within the rebate limit
+    marginal_relief: Decimal  # tax removed just above the limit so tax never exceeds the income above the limit
+    tax_after_relief: Decimal
+    cess: Decimal
+    annual_tax: Decimal  # tax_after_relief + cess
+    monthly_tax: Decimal  # annual_tax / 12
+
+
+def annual_tax_breakdown(taxable_income: Decimal, tax: TaxRules) -> TaxBreakdown:
+    """Annual taxable income -> slab tax -> rebate / marginal relief -> cess -> total -> divided by 12."""
     taxable = Decimal(taxable_income)
-    if taxable <= tax.rebate_threshold:
-        return ZERO  # rebate: no tax up to the threshold
-    total = ZERO
+    slab_tax = ZERO
     for slab in tax.slabs:
         upper = slab.income_to if slab.income_to is not None else taxable
         if taxable > slab.income_from:
-            total += (min(taxable, upper) - slab.income_from) * slab.rate_percent / HUNDRED
-    total = min(total, taxable - tax.rebate_threshold)  # marginal relief: never pay more than the income above the threshold
-    return total * (HUNDRED + tax.cess_percent) / HUNDRED
+            slab_tax += (min(taxable, upper) - slab.income_from) * slab.rate_percent / HUNDRED
+    rebate = marginal = ZERO
+    if taxable <= tax.rebate_threshold:
+        rebate = slab_tax  # rebate: no tax up to the threshold
+    else:
+        marginal = max(slab_tax - (taxable - tax.rebate_threshold), ZERO)  # never pay more than the income above the threshold
+    after = slab_tax - rebate - marginal
+    cess = after * tax.cess_percent / HUNDRED
+    total = after + cess
+    return TaxBreakdown(taxable, slab_tax, rebate, marginal, after, cess, total, total / MONTHS_PER_YEAR)
+
+
+def annual_tax(taxable_income: Decimal, tax: TaxRules) -> Decimal:
+    """Yearly tax including cess, NOT rounded (rounding happens once, on the monthly figure)."""
+    return annual_tax_breakdown(taxable_income, tax).annual_tax
+
+
+def annual_taxable_income(monthly_fixed_gross: Decimal, tax: TaxRules) -> Decimal:
+    """12 x monthly fixed pay - standard deduction (never below zero)."""
+    return max(Decimal(monthly_fixed_gross) * MONTHS_PER_YEAR - tax.standard_deduction, ZERO)
 
 
 def monthly_tds(monthly_fixed_gross: Decimal, payable: Decimal, calendar_days: int, variable_pay: Decimal, tax: TaxRules) -> Decimal:
     """Rule 9."""
-    taxable_year = max(Decimal(monthly_fixed_gross) * 12 - tax.standard_deduction, ZERO)
+    taxable_year = annual_taxable_income(monthly_fixed_gross, tax)
     base = annual_tax(taxable_year, tax)
-    regular = base / 12 * Decimal(payable) / Decimal(calendar_days)
+    regular = base / MONTHS_PER_YEAR * Decimal(payable) / Decimal(calendar_days)
     extra = annual_tax(taxable_year + Decimal(variable_pay), tax) - base if variable_pay > 0 else ZERO
     return money(regular) + money(extra)  # each part is rounded on its own, then added (matches the official data to the paisa)
 
@@ -216,6 +251,12 @@ def calculate_employee_month(inp: PayrollInput, rates: Rates, tax: TaxRules) -> 
     pt = professional_tax(gross, rates)
     tds = monthly_tds(monthly_gross, payable, cal, variable, tax)
     other = money(inp.other_deductions)
+    bd = annual_tax_breakdown(annual_taxable_income(monthly_gross, tax), tax)
+    tds_step = (
+        f"TDS = {tds}: yearly taxable income {money(bd.taxable_income)} -> slab tax {money(bd.slab_tax)}, rebate {money(bd.rebate)}, "
+        f"marginal relief {money(bd.marginal_relief)}, cess {money(bd.cess)} = {money(bd.annual_tax)} a year, / 12 = {money(bd.monthly_tax)} a month"
+        f" (then adjusted for loss of pay and variable pay)"
+    )
 
     total_ded = pf_emp + esi_emp + pt + tds + other
     net = gross - total_ded
@@ -227,7 +268,7 @@ def calculate_employee_month(inp: PayrollInput, rates: Rates, tax: TaxRules) -> 
         f"Overtime = {ot_hours} hours -> {ot_pay}",
         f"Variable pay (approved input) = {variable}",
         f"Gross pay = {earned_fixed} + {ot_pay} + {variable} = {gross}",
-        f"PF = {pf_emp} (12% of earned basic {earned['BASIC']}, capped at {money(rates.pf_wage_ceiling)})",
+        f"PF = {pf_emp} ({rates.pf_employee_rate.normalize():f}% of earned basic {earned['BASIC']}, capped at {money(rates.pf_wage_ceiling)})",
         f"ESI = {esi_emp}; professional tax = {pt}; TDS = {tds}; other deductions = {other}",
         f"Total deductions = {total_ded}; net pay = {gross} - {total_ded} = {net}",
     )
@@ -237,5 +278,5 @@ def calculate_employee_month(inp: PayrollInput, rates: Rates, tax: TaxRules) -> 
         basic=earned["BASIC"], hra=earned["HRA"], conveyance=earned["CONV"], medical=earned["MED"], special_allowance=earned["SPECIAL"],
         earned_fixed_pay=earned_fixed, overtime_hours_paid=ot_hours, overtime_pay=ot_pay, variable_pay=variable, gross_pay=gross,
         pf_employee=pf_emp, esi_employee=esi_emp, professional_tax=pt, tds=tds, other_deductions=other,
-        total_deductions=total_ded, net_pay=net, pf_employer=pf_er, esi_employer=esi_er, employer_cost=cost, steps=steps,
+        total_deductions=total_ded, net_pay=net, pf_employer=pf_er, esi_employer=esi_er, employer_cost=cost, steps=steps, tax_steps=(tds_step,),
     )

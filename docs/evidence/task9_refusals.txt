@@ -1,0 +1,9 @@
+Task 9: what the ledger refuses
+
+1) An unbalanced entry (debit 1,000.00 against credit 900.00)
+   POST /ledger/entries  ->  HTTP 422
+   Entry does not balance: debits 1,000.00 but credits 900.00 (difference 100.00). Nothing was posted.
+
+2) Editing a posted entry
+   PATCH /ledger/entries/JE-000105  ->  HTTP 409
+   Posted entries cannot be edited or deleted. Post a reversal with POST /ledger/entries/{entry_id}/reverse, then post the correct entry.

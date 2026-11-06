@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..schemas import ComponentOut, RevisionCreated, RevisionIn, RevisionOut, StructureOut
 from ..services import salary as svc
+from ..security import get_caller, require_roles, ensure_owner_or_hr
 
 router = APIRouter(prefix="/employees/{employee_id}/salary", tags=["salary"])
 
@@ -32,17 +33,34 @@ def _revision_out(r) -> RevisionOut:
 
 
 @router.get("", response_model=StructureOut, summary="Pay components valid on a date")
-def get_salary(employee_id: str, on: date | None = Query(None, description="Default: today. Example: 2025-12-31"), db: Session = Depends(get_db)):
+def get_salary(
+    employee_id: str,
+    on: date | None = Query(None, description="Default: today. Example: 2025-12-31"),
+    db: Session = Depends(get_db),
+    caller=Depends(get_caller),
+):
+    ensure_owner_or_hr(caller, employee_id)
     return _structure_out(svc.get_structure(db, employee_id, on or date.today()))
 
 
 @router.get("/revisions", response_model=list[RevisionOut], summary="Every pay change, oldest first")
-def get_revisions(employee_id: str, db: Session = Depends(get_db)):
+def get_revisions(
+    employee_id: str,
+    db: Session = Depends(get_db),
+    caller=Depends(get_caller),
+):
+    ensure_owner_or_hr(caller, employee_id)
     return [_revision_out(r) for r in svc.list_revisions(db, employee_id)]
+    
 
 
 @router.post("/revisions", response_model=RevisionCreated, status_code=201, summary="Record a raise (closes old rows, opens new ones)")
-def create_revision(employee_id: str, body: RevisionIn, db: Session = Depends(get_db)):
+def create_revision(
+    employee_id: str,
+    body: RevisionIn,
+    db: Session = Depends(get_db),
+    caller=Depends(require_roles("HR", "ADMIN")),
+):
     try:
         rev, _rows = svc.revise_salary(
             db, employee_id, body.effective_from, body.new_annual_fixed, body.reason, body.approved_by, body.role_id_after

@@ -1,0 +1,29 @@
+TASK 15 EVIDENCE   (official figures taken from OFFICIAL files in /home/claude/03_Data/csv)
+
+=== python verify_ledgerforge.py summary ===
+Revenue  1,260,930,052.00
+Expenses 1,036,246,464.42
+Profit   224,683,587.58
+Payroll runs 18, employer cost 861,586,392.42
+
+=== my own reports ===
+                      official                mine    difference
+Revenue       1,260,930,052.00    1,260,930,052.00          0.00
+Expenses      1,036,246,464.42    1,036,246,464.42          0.00
+Profit          224,683,587.58      224,683,587.58          0.00
+
+=== python verify_ledgerforge.py trial-balance task15_trial_balance.csv ===
+Accounts compared: 40, mismatched: 0
+Trial balance: debits 5,298,104,813.57  credits 5,298,104,813.57  balanced: True  (40 accounts)
+Journal lines posted to group accounts (must be 0): 0
+
+=== balance sheet ===
+Assets                                     463,762,958.65
+Liabilities                                 77,499,607.07
+Equity accounts                            161,579,764.00
+Profit of earlier years (not closed)       135,156,112.54
+Profit of the current year                  89,527,475.04
+Liabilities + equity + profit              463,762,958.65
+Difference (must be 0.00)                            0.00   balanced: True
+
+ALL CHECKS PASSED: True

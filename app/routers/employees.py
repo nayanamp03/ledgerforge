@@ -11,6 +11,7 @@ from ..errors import BusinessRuleError
 from ..models import Employee
 from ..schemas import EmployeeCreate, EmployeeDetail, EmployeeListItem, EmployeeUpdate, Page, TeamOut
 from ..services import employees as svc
+from ..security import get_caller, require_roles, ensure_owner_or_hr
 
 router = APIRouter(prefix="/employees", tags=["employees"])
 
@@ -21,10 +22,12 @@ def list_employees(
     department_id: str | None = Query(None, max_length=10),
     employment_status: str | None = Query(None, max_length=20),
     include_exited: bool = Query(False, description="Also show people who have left (exit_date is set)"),
-    page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
+    page: int = Query(1, ge=1),
     db: Session = Depends(get_db),
+    caller=Depends(require_roles("HR", "ADMIN")),
 ):
+
     stmt = select(Employee)
     if q:
         stmt = stmt.where(
@@ -43,14 +46,21 @@ def list_employees(
     items = db.scalars(stmt.order_by(Employee.employee_id).limit(page_size).offset((page - 1) * page_size)).all()
     return Page[EmployeeListItem](items=items, total=total, page=page, page_size=page_size, pages=-(-total // page_size))
 
-
 @router.get("/{employee_id}", response_model=EmployeeDetail, summary="Get one employee")
-def get_employee(employee_id: str, db: Session = Depends(get_db)):
+def get_employee(
+    employee_id: str,
+    db: Session = Depends(get_db),
+    caller=Depends(get_caller),
+):
+    ensure_owner_or_hr(caller, employee_id)
     return svc.get_employee_or_404(db, employee_id)
 
-
 @router.post("", response_model=EmployeeDetail, status_code=201, summary="Create an employee")
-def create_employee(body: EmployeeCreate, db: Session = Depends(get_db)):
+def create_employee(
+    body: EmployeeCreate,
+    db: Session = Depends(get_db),
+    caller=Depends(require_roles("HR", "ADMIN")),
+):
     role = svc.check_org_refs(db, body.department_id, body.role_id, body.manager_id)
     emp = Employee(
         employee_id=svc.next_employee_id(db),
@@ -71,7 +81,12 @@ def create_employee(body: EmployeeCreate, db: Session = Depends(get_db)):
 
 
 @router.patch("/{employee_id}", response_model=EmployeeDetail, summary="Change some fields of an employee")
-def update_employee(employee_id: str, body: EmployeeUpdate, db: Session = Depends(get_db)):
+def update_employee(
+    employee_id: str,
+    body: EmployeeUpdate,
+    db: Session = Depends(get_db),
+    caller=Depends(require_roles("HR", "ADMIN")),
+):
     emp = svc.get_employee_or_404(db, employee_id)
     if emp.exit_date is not None:
         raise BusinessRuleError("This employee has left; their record is closed", 409)
@@ -102,7 +117,12 @@ def update_employee(employee_id: str, body: EmployeeUpdate, db: Session = Depend
 
 
 @router.delete("/{employee_id}", response_model=EmployeeDetail, summary="Soft delete: set exit_date, keep the row")
-def exit_employee(employee_id: str, exit_date: date | None = Query(None, description="Default: today"), db: Session = Depends(get_db)):
+def exit_employee(
+    employee_id: str,
+    exit_date: date | None = Query(None, description="Default: today"),
+    db: Session = Depends(get_db),
+    caller=Depends(require_roles("HR", "ADMIN")),
+):
     """Payroll and the ledger need history, so nobody is ever removed from the table. We only set exit_date."""
     emp = svc.get_employee_or_404(db, employee_id)
     if emp.exit_date is not None:
@@ -119,7 +139,12 @@ def exit_employee(employee_id: str, exit_date: date | None = Query(None, descrip
 
 
 @router.get("/{employee_id}/team", response_model=TeamOut, summary="Direct reports of a manager")
-def get_team(employee_id: str, include_exited: bool = Query(False), db: Session = Depends(get_db)):
+def get_team(
+    employee_id: str,
+    include_exited: bool = Query(False),
+    db: Session = Depends(get_db),
+    caller=Depends(require_roles("HR", "ADMIN")),
+):
     """Decision: people who left are NOT part of a manager's team by default (nobody manages them any more),
     but include_exited=true shows them, because HR and audits sometimes need the full history."""
     svc.get_employee_or_404(db, employee_id)

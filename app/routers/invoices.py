@@ -1,4 +1,4 @@
-"""Invoice, payment and receivables endpoints (Task 10 / LF-10)."""
+"""Clients, invoices, payments and receivables (Task 10 / LF-10). Finance team only (stand-in roles, see app/security.py)."""
 from datetime import date
 
 from fastapi import APIRouter, Depends, Query
@@ -6,96 +6,107 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..errors import not_found
-from ..models import Invoice
-from ..schemas import (
-    CancelIn, InvoiceDetail, InvoiceIn, InvoiceOut, Page, PaymentIn, PaymentOut, ReceivableRow, ReconciliationOut, UserActionIn,
-)
-from ..services import invoices as svc
+from ..models import Client, Invoice
+from ..schemas import (CancelIn, ClientOut, InvoiceIn, InvoiceOut, Page, PaymentIn, PaymentOut, ReceivableOut, ReconciliationOut)
+from ..security import Caller, require_finance
+from ..services import invoicing as svc
 
-router = APIRouter(tags=["invoices"])
+router = APIRouter(tags=["invoices"], dependencies=[Depends(require_finance)])
 
 
-def _detail(db: Session, inv: Invoice) -> InvoiceDetail:
-    return InvoiceDetail(**InvoiceOut.model_validate(inv).model_dump(), items=svc.items_of(db, inv.invoice_id), payments=svc.payments_of(db, inv.invoice_id))
+def who(caller: Caller) -> str:
+    return caller.employee_id or caller.role
 
 
-def _commit(db: Session, work):
+def invoice_out(db: Session, inv: Invoice) -> InvoiceOut:
+    out = InvoiceOut.model_validate(inv)
+    out.items = svc.invoice_items(db, inv.invoice_id)
+    return out
+
+
+def committed(db: Session, work):
+    """Run `work`, commit, or roll everything back: an invoice and its ledger entry succeed or fail together."""
     try:
         result = work()
         db.commit()
         return result
     except Exception:
-        db.rollback()  # all or nothing: a refused step leaves no half-posted invoice
+        db.rollback()
         raise
 
 
-@router.post("/invoices", response_model=InvoiceDetail, status_code=201, summary="Create a DRAFT invoice (not posted, nothing owed yet)")
-def create_invoice(body: InvoiceIn, db: Session = Depends(get_db)):
-    items = [svc.ItemIn(i.description, i.quantity, i.unit_price, i.revenue_account) for i in body.items]
-    inv = _commit(db, lambda: svc.create_invoice(db, body.client_id, body.invoice_date, items, body.created_by, body.po_number))
-    return _detail(db, inv)
+@router.get("/clients", response_model=list[ClientOut], summary="List clients")
+def list_clients(db: Session = Depends(get_db)):
+    return db.scalars(select(Client).order_by(Client.client_id)).all()
+
+
+@router.get("/clients/{client_id}", response_model=ClientOut, summary="One client")
+def get_client(client_id: str, db: Session = Depends(get_db)):
+    return svc.get_client(db, client_id)
 
 
 @router.get("/invoices", response_model=Page[InvoiceOut], summary="List invoices")
-def list_invoices(
-    status: str | None = Query(None, description="DRAFT, SENT, PARTIALLY_PAID, PAID, OVERDUE or CANCELLED"),
-    client_id: str | None = Query(None, max_length=10),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1, le=100),
-    db: Session = Depends(get_db),
-):
+def list_invoices(status: str | None = Query(None, max_length=16), client_id: str | None = Query(None, max_length=10),
+                  page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100), db: Session = Depends(get_db)):
     stmt = select(Invoice)
     if status:
         stmt = stmt.where(Invoice.status == status.upper())
     if client_id:
         stmt = stmt.where(Invoice.client_id == client_id)
     total = db.scalar(select(func.count()).select_from(stmt.subquery()))
-    items = db.scalars(stmt.order_by(Invoice.invoice_id).limit(page_size).offset((page - 1) * page_size)).all()
-    return Page[InvoiceOut](items=items, total=total, page=page, page_size=page_size, pages=-(-total // page_size))
+    rows = db.scalars(stmt.order_by(Invoice.invoice_id).limit(page_size).offset((page - 1) * page_size)).all()
+    return Page[InvoiceOut](items=[invoice_out(db, i) for i in rows], total=total, page=page, page_size=page_size, pages=-(-total // page_size))
 
 
-@router.post("/invoices/mark-overdue", summary="Open invoices past their due date become OVERDUE")
-def mark_overdue(on: date | None = Query(None, description="Defaults to today"), db: Session = Depends(get_db)):
-    changed = _commit(db, lambda: svc.mark_overdue(db, on or date.today()))
-    return {"marked_overdue": changed}
-
-
-@router.get("/invoices/{invoice_id}", response_model=InvoiceDetail, summary="One invoice with its lines and receipts")
+@router.get("/invoices/{invoice_id}", response_model=InvoiceOut, summary="One invoice with its lines")
 def get_invoice(invoice_id: str, db: Session = Depends(get_db)):
-    inv = db.get(Invoice, invoice_id)
-    if inv is None:
-        raise not_found("Invoice")
-    return _detail(db, inv)
+    return invoice_out(db, svc.get_invoice(db, invoice_id))
 
 
-@router.post("/invoices/{invoice_id}/send", response_model=InvoiceDetail, summary="Send a DRAFT: posts it (debit receivable, credit income and GST)")
-def send_invoice(invoice_id: str, body: UserActionIn, db: Session = Depends(get_db)):
-    inv = _commit(db, lambda: svc.send_invoice(db, invoice_id, body.created_by))
-    return _detail(db, inv)
+@router.post("/invoices", response_model=InvoiceOut, status_code=201, summary="Create a DRAFT invoice (GST is added by the client's type)")
+def create_invoice(body: InvoiceIn, caller: Caller = Depends(require_finance), db: Session = Depends(get_db)):
+    inv = committed(db, lambda: svc.create_invoice(db, client_id=body.client_id, invoice_date=body.invoice_date, due_date=body.due_date,
+                                                    po_number=body.po_number, created_by=who(caller), items=[i.model_dump() for i in body.items]))
+    return invoice_out(db, inv)
 
 
-@router.post("/invoices/{invoice_id}/payments", response_model=PaymentOut, status_code=201, summary="Record money received (debit bank, credit receivable)")
-def record_payment(invoice_id: str, body: PaymentIn, db: Session = Depends(get_db)):
-    return _commit(db, lambda: svc.record_payment(db, invoice_id, body.payment_date, body.amount, body.payment_mode, body.reference_no, body.received_by))
+@router.post("/invoices/mark-overdue", summary="Mark SENT and PARTIALLY_PAID invoices that are past their due date as OVERDUE")
+def mark_overdue(as_of: date | None = Query(None, description="Default: today"), db: Session = Depends(get_db)):
+    changed = committed(db, lambda: svc.mark_overdue(db, as_of or date.today()))
+    return {"as_of": as_of or date.today(), "marked_overdue": changed}
 
 
-@router.post("/invoices/{invoice_id}/cancel", response_model=InvoiceDetail, summary="Cancel an invoice (a posted one is reversed, never edited)")
-def cancel_invoice(invoice_id: str, body: CancelIn, db: Session = Depends(get_db)):
-    inv = _commit(db, lambda: svc.cancel_invoice(db, invoice_id, body.created_by, body.reason, body.entry_date))
-    return _detail(db, inv)
+@router.post("/invoices/{invoice_id}/send", response_model=InvoiceOut, summary="Send a DRAFT invoice: this posts it to the ledger")
+def send_invoice(invoice_id: str, caller: Caller = Depends(require_finance), db: Session = Depends(get_db)):
+    return invoice_out(db, committed(db, lambda: svc.send_invoice(db, invoice_id, who(caller))))
 
 
-@router.get("/receivables", response_model=list[ReceivableRow], summary="Who owes what: open invoices per client")
-def get_receivables(db: Session = Depends(get_db)):
-    return svc.receivables(db)
+@router.post("/invoices/{invoice_id}/payments", response_model=PaymentOut, status_code=201, summary="Record a payment: bank is debited, receivable is credited")
+def pay_invoice(invoice_id: str, body: PaymentIn, caller: Caller = Depends(require_finance), db: Session = Depends(get_db)):
+    return committed(db, lambda: svc.record_payment(db, invoice_id, amount=body.amount, payment_date=body.payment_date, payment_mode=body.payment_mode,
+                                                    reference_no=body.reference_no, received_by=who(caller)))
+
+
+@router.post("/invoices/{invoice_id}/cancel", response_model=InvoiceOut, summary="Cancel an invoice (a posted one is reversed, never deleted)")
+def cancel_invoice(invoice_id: str, body: CancelIn, caller: Caller = Depends(require_finance), db: Session = Depends(get_db)):
+    inv = committed(db, lambda: svc.cancel_invoice(db, invoice_id, reason=body.reason, created_by=who(caller), cancel_date=body.cancel_date or date.today()))
+    return invoice_out(db, inv)
+
+
+@router.get("/receivables", response_model=list[ReceivableOut], summary="Who owes what")
+def list_receivables(as_of: date | None = Query(None, description="Used for 'overdue'. Default: today"), db: Session = Depends(get_db)):
+    return svc.receivables(db, as_of)
 
 
 @router.get("/receivables/reconciliation", response_model=ReconciliationOut, summary="Check 3: ledger receivable equals the open invoices")
-def get_reconciliation(db: Session = Depends(get_db)):
+def reconciliation(db: Session = Depends(get_db)):
     return svc.reconcile_receivables(db)
 
 
-@router.get("/receivables/{client_id}", response_model=list[InvoiceOut], summary="One client's open invoices")
-def get_client_receivables(client_id: str, db: Session = Depends(get_db)):
-    return svc.client_open_invoices(db, client_id)
+@router.get("/receivables/{client_id}", response_model=ReceivableOut, summary="What one client owes")
+def client_receivable(client_id: str, as_of: date | None = Query(None), db: Session = Depends(get_db)):
+    svc.get_client(db, client_id)
+    rows = svc.receivables(db, as_of, client_id)
+    if rows:
+        return rows[0]
+    return ReceivableOut(client_id=client_id, client_name=svc.get_client(db, client_id).client_name, open_invoices=0, balance_due=0, overdue_amount=0, invoices=[])
