@@ -17,7 +17,7 @@ EXPECTED = {
     "payroll_items", "payroll_adjustments",
     "chart_of_accounts", "journal_entries", "journal_lines",
     "clients", "invoices", "invoice_items", "invoice_payments",
-    "alembic_version", "vendors", "expenses", "users",
+    "alembic_version", "vendors", "expenses", "users", "tax_rule_audit",
 }
 
 def test_migrations_build_all_tables_on_an_empty_database():

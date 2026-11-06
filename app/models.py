@@ -295,12 +295,31 @@ class TaxSlab(Base):
 
 
 class TaxParameter(Base):
-    """Standard deduction, rebate threshold and cess used by the TDS rule."""
+    """Standard deduction, rebate threshold and cess used by the TDS rule.
+
+    Task 14: DATED. A parameter can have several versions; the one in force on a date is the row with the
+    latest effective_from that is on or before that date. Old versions are never overwritten by a new tax year."""
 
     __tablename__ = "tax_parameters"
     parameter: Mapped[str] = mapped_column(String(40), primary_key=True)
+    effective_from: Mapped[date] = mapped_column(Date, primary_key=True, default=date(2025, 4, 1), server_default="2025-04-01")
     value: Mapped[Decimal] = mapped_column(Numeric(14, 2))
     note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+
+
+class TaxRuleAudit(Base):
+    """Task 14: who changed which tax rule, when, from what to what, and why. Rows are only ever added."""
+
+    __tablename__ = "tax_rule_audit"
+    audit_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    changed_at: Mapped[str] = mapped_column(String(19))  # "2026-11-06 10:15:00" (UTC)
+    changed_by: Mapped[str] = mapped_column(String(40))
+    rule_type: Mapped[str] = mapped_column(String(12))  # SLAB or PARAMETER
+    rule_key: Mapped[str] = mapped_column(String(60))  # e.g. "NEW/FY2026-27/TS-010" or "standard_deduction"
+    effective_from: Mapped[date] = mapped_column(Date)
+    old_value: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    new_value: Mapped[str] = mapped_column(String(300))
+    reason: Mapped[str] = mapped_column(String(300))
 
 
 class PayrollRun(Base):

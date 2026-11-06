@@ -135,17 +135,23 @@ def _coerce(value: str, column):
     return value
 
 
+def _default_for(column):
+    """A column missing from the CSV gets its Python-side default (for example the start date of a dated tax rule), else NULL."""
+    default = column.default
+    return default.arg if default is not None and not callable(default.arg) else None
+
+
 def read_table(model, name: str, data_dir: Path) -> list[dict]:
     # dtype=str + keep_default_na=False: pandas must not guess types or turn "NA" into NaN.
     df = pd.read_csv(data_dir / f"{name}.csv", dtype=str, keep_default_na=False)
     columns = {c.name: c for c in model.__table__.columns}
     # a column the CSV does not have is fine when the table allows it to be empty (our own extra columns)
-    missing = {c for c in columns if c not in df.columns and not columns[c].nullable}
+    missing = {c for c in columns if c not in df.columns and not columns[c].nullable and columns[c].default is None and columns[c].server_default is None}
     if missing:
         raise ValueError(f"{name}.csv is missing columns: {sorted(missing)}")
     table = model.__tablename__
     return [
-        {col: (_coerce(_clean(table, col, row[col].strip()), columns[col]) if col in df.columns else None) for col in columns}
+        {col: (_coerce(_clean(table, col, row[col].strip()), columns[col]) if col in df.columns else _default_for(columns[col])) for col in columns}
         for row in df.to_dict("records")
     ]
 
