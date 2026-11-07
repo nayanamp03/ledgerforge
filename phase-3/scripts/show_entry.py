@@ -9,7 +9,7 @@ import sys
 from sqlalchemy import select
 
 from app.database import SessionLocal
-from app.models import ChartAccount, JournalEntry
+from app.models import Account, JournalEntry
 from app.services.ledger import lines_of
 
 
@@ -18,7 +18,7 @@ def render(entry_id: str) -> str:
         e = db.get(JournalEntry, entry_id)
         if e is None:
             return f"{entry_id} not found"
-        names = {a.account_code: a.account_name for a in db.scalars(select(ChartAccount))}
+        names = {a.account_code: a.account_name for a in db.scalars(select(Account))}
         out = [
             f"{e.entry_id}  {e.entry_date}  period {e.posting_period}  FY {e.financial_year}  [{e.status}]",
             f"{e.source_type} / {e.source_id}   {e.description}",

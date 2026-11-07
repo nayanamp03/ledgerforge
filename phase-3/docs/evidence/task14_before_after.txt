@@ -1,0 +1,62 @@
+TASK 14 EVIDENCE: change a tax slab, rerun a month, change it back  (employee EMP-0002)
+Rule changed: TS-010  FY2026-27  800,000.00 to 1,200,000.00  currently 10.00%
+Rerun month : PR-2026-10 (a DRAFT month)     Closed month used as the control: PR-2026-09
+
+1. BEFORE the change
+   PR-2026-10 TDS = 14,449.07   (monthly fixed gross 159,050.00)
+   PR-2026-09 TDS = 14,449.07   stored payroll row = 14,449.07   engine equals stored: True
+   TDS = 14449.07: yearly taxable income 1833600.00 -> slab tax 166720.00, rebate 0.00, marginal relief 0.00, cess 6668.80 = 173388.80 a year, / 12 = 14449.07 a month (then adjusted for loss of pay and variable pay)
+
+2. Who may change a rule? (PUT /tax/slabs/{id})
+   HR         -> HTTP 403
+   ACCOUNTANT -> HTTP 403
+   no login   -> HTTP 401
+   ADMIN, date inside a paid month (2026-08-01) -> HTTP 409: A tax rule cannot take effect on 2026-08-01: payroll up to 2026-09-30 is already processed or paid. Choose a date after 2026-09-30.
+   ADMIN, valid change effective 2026-10-01        -> HTTP 200
+
+3. AFTER the change (TS-010 now 12%)
+   PR-2026-10 TDS = 15,142.40   change = +693.33   -> tax changed: True
+   PR-2026-09 TDS = 14,449.07   unchanged: True   (past months are not altered)
+
+4. CHANGED BACK (HTTP 200)
+   PR-2026-10 TDS = 14,449.07   equals the original: True
+
+5. Audit trail (GET /tax/audit)
+   #1 2026-11-05 19:22:48 NEW/FY2026-27/position 3 effective 2026-10-01: 800000.00 to 1200000.00 at 10.00%  ->  800000.00 to 1200000.00 at 12.00%  (Task 14 demonstration: budget change)
+   #2 2026-11-05 19:22:48 NEW/FY2026-27/position 3 effective 2026-10-01: 800000.00 to 1200000.00 at 12.00%  ->  800000.00 to 1200000.00 at 10.00%  (Task 14 demonstration: change reversed)
+
+6. A STATUTORY REPORT: PF for PR-2026-09 (first 8 rows)
+   employee  name                           PF wage      employee      employer         total
+   EMP-0002  Jatin Jayaraman              15,000.00      1,800.00      1,800.00      3,600.00
+   EMP-0004  Zaid Selvam                  15,000.00      1,800.00      1,800.00      3,600.00
+   EMP-0006  Tejas Chowdhury              15,000.00      1,800.00      1,800.00      3,600.00
+   EMP-0011  Hemant Mathew                10,770.00      1,292.40      1,292.40      2,584.80
+   EMP-0013  Mohan Annamalai              15,000.00      1,800.00      1,800.00      3,600.00
+   EMP-0015  Jatin Sharma                 15,000.00      1,800.00      1,800.00      3,600.00
+   EMP-0016  Tanvi Thomas                 15,000.00      1,800.00      1,800.00      3,600.00
+   EMP-0019  Madhavi Karthikeyan          14,262.00      1,711.44      1,711.44      3,422.88
+   TOTAL (422 employees)               6,069,627.62    728,355.29    728,355.29  1,456,710.58
+   ESI PR-2026-09: 4 employees, totals {'gross_pay': '80201.50', 'employee_share': '601.51', 'employer_share': '2606.55', 'total': '3208.06'}
+   TDS PR-2026-09: 174 employees, totals {'gross_pay': '38358533.16', 'variable_pay': '4217356.90', 'tds': '5882724.93'}
+
+7. REPORT TOTALS vs PAYROLL SUMS vs LEDGER (every run)
+   run                       PF           ESI             TDS   prof. tax   all equal
+   PR-2025-04      1,237,927.88      5,314.10    6,007,238.94   74,800.00   YES
+   PR-2025-05      1,231,605.10      4,106.68    3,479,179.81   73,200.00   YES
+   PR-2025-06      1,248,689.88      4,077.50    4,612,704.41   75,000.00   YES
+   PR-2025-07      1,251,943.80      4,230.27    3,625,360.05   75,200.00   YES
+   PR-2025-08      1,275,918.16      4,549.78    3,645,995.96   76,000.00   YES
+   PR-2025-09      1,283,684.54      5,710.88    4,658,213.83   76,200.00   YES
+   PR-2025-10      1,298,413.78      6,810.10    4,044,689.71   78,800.00   YES
+   PR-2025-11      1,283,459.46      5,990.88    3,759,881.84   75,400.00   YES
+   PR-2025-12      1,298,328.30      6,388.65    4,731,712.10   76,800.00   YES
+   PR-2026-01      1,314,031.78      6,867.59    3,761,181.76   77,400.00   YES
+   PR-2026-02      1,344,676.70      6,589.19    3,801,285.49   79,200.00   YES
+   PR-2026-03      1,347,184.36      6,653.64    4,966,663.11   79,000.00   YES
+   PR-2026-04      1,358,459.24      3,164.26    7,349,532.12   80,400.00   YES
+   PR-2026-05      1,356,919.86      3,292.75    4,553,204.43   79,400.00   YES
+   PR-2026-06      1,379,431.50      3,266.50    6,127,956.90   80,600.00   YES
+   PR-2026-07      1,394,038.68      3,235.26    4,695,778.77   81,600.00   YES
+   PR-2026-08      1,416,396.70      3,340.22    4,708,264.96   82,600.00   YES
+   PR-2026-09      1,456,710.58      3,208.06    5,882,724.93   84,800.00   YES
+   18 runs, all reconcile: True
