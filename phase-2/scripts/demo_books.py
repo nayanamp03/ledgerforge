@@ -1,11 +1,3 @@
-"""A small business story run through YOUR ledger (Tasks 9 and 10), printed as tables.
-
-    python -m scripts.demo_books
-
-It creates real entries in your database, so afterwards `python -m scripts.export_tables` and the course checker run on
-data that includes entries made by your own code (manual entry, reversal, invoices, payments, a cancellation).
-Run it on a database you can rebuild (`python -m scripts.seed` resets everything).
-"""
 from __future__ import annotations
 
 from datetime import date

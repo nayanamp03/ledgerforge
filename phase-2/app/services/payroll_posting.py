@@ -1,19 +1,3 @@
-"""Posts a payroll run to the ledger (Task 9 / LF-09). The amounts come from the payroll ENGINE (Task 7), per department.
-
-Posting rule (the same as the official data):
-  Debit  5001 Salaries & Wages          earned fixed pay          } one line per department
-  Debit  5002 Overtime Expense          overtime pay              } (cost centre), zero lines left out
-  Debit  5003 Incentives & Bonus        variable pay              }
-  Debit  5004 Employer PF Contribution  employer PF               }
-  Debit  5005 Employer ESI Contribution employer ESI              }
-  Credit 2100 Salaries Payable          net pay (what the employees receive)
-  Credit 2110 PF Payable                employee PF + employer PF
-  Credit 2120 ESI Payable               employee ESI + employer ESI
-  Credit 2130 TDS on Salary Payable     TDS
-  Credit 2140 Professional Tax Payable  professional tax
-  Credit 1300 Employee Advances & Loans other deductions recovered
-Total debits = gross pay + employer PF + employer ESI = the run's employer cost. Total credits are the same, so it balances.
-"""
 from __future__ import annotations
 
 from collections import defaultdict

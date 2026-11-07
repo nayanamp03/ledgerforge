@@ -1,10 +1,3 @@
-"""Task 14 evidence: change a tax slab, rerun a month, show the tax changed, change it back, then show the statutory reports.
-
-    python -m scripts.task14_demo                    # works on a COPY of ledgerforge.db; your real database is not touched
-    python -m scripts.task14_demo --employee EMP-0002 --slab TS-010 --rate 12
-
-Writes docs/evidence/task14_before_after.txt as well as printing it.
-"""
 from __future__ import annotations
 
 import argparse

@@ -1,4 +1,3 @@
-"""Task 9 and 10: books made entirely by this project's own code, not loaded from the official ledger."""
 from decimal import Decimal
 
 import pandas as pd

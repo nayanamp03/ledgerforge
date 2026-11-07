@@ -1,4 +1,3 @@
-"""Leave endpoints (Task 6 / LF-06)."""
 from fastapi import APIRouter, Depends, Query, HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session

@@ -1,4 +1,3 @@
-"""Task 9: the double-entry ledger."""
 import calendar
 from datetime import date
 from decimal import Decimal

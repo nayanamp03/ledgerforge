@@ -1,4 +1,3 @@
-"""Task 8: payslip data, PDF, Indian number format and ownership checks."""
 import io
 from decimal import Decimal
 

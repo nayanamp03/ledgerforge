@@ -1,4 +1,3 @@
-"""Employee and team endpoints (Task 4 / LF-04)."""
 from datetime import date
 
 from fastapi import APIRouter, Depends, Query

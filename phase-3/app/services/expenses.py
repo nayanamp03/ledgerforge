@@ -1,5 +1,4 @@
-﻿"""Task 11: vendor bills, approvals, payments and spend reporting."""
-from collections import defaultdict
+﻿from collections import defaultdict
 from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
 

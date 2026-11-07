@@ -1,4 +1,3 @@
-"""Task 2: the migrations alone must build every table, with the right keys and indexes."""
 from alembic import command
 from sqlalchemy import create_engine, inspect
 

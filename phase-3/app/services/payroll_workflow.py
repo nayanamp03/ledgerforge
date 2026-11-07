@@ -1,4 +1,3 @@
-"""Task 12: payroll run workflow and atomic ledger posting."""
 from datetime import date, datetime
 from decimal import Decimal
 

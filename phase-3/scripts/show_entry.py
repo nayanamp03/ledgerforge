@@ -1,7 +1,3 @@
-"""Print one journal entry as a table (evidence for the report).
-
-    python -m scripts.show_entry JE-000123
-"""
 from __future__ import annotations
 
 import sys

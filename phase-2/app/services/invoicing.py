@@ -1,18 +1,3 @@
-"""Clients, invoices and payments, posted to the ledger (Task 10 / LF-10).
-
-Status flow
-    DRAFT --send--> SENT --payment--> PARTIALLY_PAID --payment--> PAID
-                     |                      |
-                     +---- past due date ---+--> OVERDUE (still collectable; a payment moves it to PARTIALLY_PAID or PAID)
-    DRAFT --cancel--> CANCELLED (never posted, so the ledger is untouched)
-    SENT/OVERDUE with NO payment --cancel--> CANCELLED, by REVERSING the invoice entry (history stays; nothing is deleted)
-    PAID, or any invoice that has a payment --> cannot be cancelled here (it would need a credit note or a refund)
-
-Posting rules (same as the official data)
-    send an invoice :  Debit 1100 Accounts Receivable (total)   Credit income account (subtotal)   Credit 2200 GST Output (GST amount, if any)
-    receive payment :  Debit 1001 Bank (amount)                 Credit 1100 Accounts Receivable (amount)
-    DRAFT and CANCELLED invoices never post. GST: 18% for DOMESTIC clients, 0% for EXPORT clients.
-"""
 from __future__ import annotations
 
 from collections import defaultdict

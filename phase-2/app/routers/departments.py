@@ -1,4 +1,3 @@
-"""Departments (starter) + 'who was in this department on a date?' (Task 2 level-up)."""
 from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Query

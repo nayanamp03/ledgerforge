@@ -1,8 +1,3 @@
-"""Payslip builder and PDF (Task 8 / LF-08).
-
-The figures come from the payroll ENGINE (Task 7), calculated when the payslip is asked for. Nothing is copied
-from the official payroll_items table, so the payslip can never disagree with the engine.
-"""
 from __future__ import annotations
 
 import io

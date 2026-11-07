@@ -1,4 +1,3 @@
-"""Ledger endpoints (Task 9 / LF-09). Finance team only (stand-in roles, see app/security.py)."""
 from datetime import date
 
 from fastapi import APIRouter, Depends, Query

@@ -1,8 +1,3 @@
-"""Task 6: the monthly summary must equal a count done by hand from attendance.csv.
-
-The expected numbers below were counted from the raw rows (see docs/evidence/hand_count_table.md),
-NOT calculated by the program. working_days was counted from a calendar, not from the rows.
-"""
 from decimal import Decimal
 from types import SimpleNamespace
 

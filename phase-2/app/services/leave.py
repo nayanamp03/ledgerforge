@@ -1,16 +1,3 @@
-"""Leave logic (Task 6 / LF-06): apply, approve, reject, and the balance rules.
-
-Rules (also written in README.md):
-  * A request starts Pending and can become Approved or Rejected. Only Pending requests can change.
-  * Days are WORKING days: weekdays minus company holidays.
-    Exception: maternity leave (ML) counts every weekday, holidays included (26 weeks = 130 weekdays).
-  * CL, SL and EL have a balance. Approving reduces it; a request is refused when the balance is too small.
-  * LOP is unpaid and has no balance. ML and BL have no balance column, so they are checked against
-    the quota in leave_types.
-  * The balance table is a snapshot of ONE financial year; a request must fall inside that year.
-
-Like salary.py, these functions only flush. The router (or test) commits.
-"""
 from __future__ import annotations
 
 from datetime import date

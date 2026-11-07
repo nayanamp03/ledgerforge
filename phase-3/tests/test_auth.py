@@ -1,6 +1,4 @@
 
-"""Task 13: authentication, role permissions and security tests."""
-
 import os
 
 import pytest

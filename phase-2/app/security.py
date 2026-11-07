@@ -1,12 +1,3 @@
-"""A STAND-IN for login (real JWT login and roles come in Task 13 / LF-13).
-
-The caller says who they are with two headers:
-    X-Role:        EMPLOYEE, HR, ACCOUNTANT or ADMIN
-    X-Employee-Id: required for EMPLOYEE (the caller's own id, e.g. EMP-0002)
-
-WARNING: this is NOT secure, because the caller simply states who they are. It exists so the ownership rule
-("only the owner or HR may fetch a payslip") can be built and tested now. Task 13 replaces it with a signed token.
-"""
 from dataclasses import dataclass
 
 from fastapi import Depends, Header, HTTPException

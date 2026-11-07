@@ -1,4 +1,3 @@
-"""Task 14: PF, ESI and TDS reports. Their totals must equal the payroll sums and the ledger."""
 from decimal import Decimal
 
 import pytest

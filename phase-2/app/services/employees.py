@@ -1,4 +1,3 @@
-"""Employee rules (Task 4 / LF-04): validation helpers and history bookkeeping."""
 from __future__ import annotations
 
 from datetime import date, timedelta

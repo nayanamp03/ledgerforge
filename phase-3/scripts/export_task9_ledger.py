@@ -1,5 +1,4 @@
-﻿"""Export Task 9 ledger and validation data to CSV."""
-import csv
+﻿import csv
 from pathlib import Path
 
 from app.database import SessionLocal

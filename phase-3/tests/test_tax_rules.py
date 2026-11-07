@@ -1,4 +1,3 @@
-"""Task 14: tax rules are DATA. Changing a slab changes tax on a rerun, past months stay as they were, only ADMIN can change rules."""
 from datetime import date
 from decimal import Decimal
 

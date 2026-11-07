@@ -1,4 +1,3 @@
-"""Task 1 tests (the two from the starter project) + the Task 2 level-up question."""
 from datetime import date, timedelta
 
 

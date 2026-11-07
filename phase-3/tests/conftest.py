@@ -1,7 +1,3 @@
-"""Test set-up. Every test gets its OWN fresh copy of a fully seeded database, so tests cannot affect each other.
-
-The database URL is set BEFORE the app is imported, so tests never touch your real ledgerforge.db.
-"""
 import os
 import shutil
 import tempfile

@@ -1,5 +1,3 @@
-
-"""Task 4: employee and team API."""
 from datetime import date
 
 import pytest

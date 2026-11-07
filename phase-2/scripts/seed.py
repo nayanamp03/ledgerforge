@@ -1,14 +1,3 @@
-"""ONE command that loads the whole company (Task 3 / LF-03).
-
-    python -m scripts.seed
-    python -m scripts.seed --engine-payroll     # the payroll engine posts all 18 payroll runs to the ledger itself (Task 9)
-
-Safe to run again and again (idempotent): in ONE transaction it clears every table (children
-first) and reloads it from the CSV files (parents first). If anything fails, the transaction is
-rolled back, so you never get a half-loaded database.
-
-Needs the tables to exist first:  alembic upgrade head
-"""
 from __future__ import annotations
 
 import argparse

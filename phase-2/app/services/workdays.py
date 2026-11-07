@@ -1,7 +1,3 @@
-"""Working-day rules (Task 6 / LF-06). Pure functions: no database, easy to test.
-
-A working day is Monday to Friday that is not a company holiday.
-"""
 from __future__ import annotations
 
 from datetime import date, timedelta

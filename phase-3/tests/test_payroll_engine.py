@@ -1,4 +1,3 @@
-"""Task 7: the engine against the official answer key (payroll_items), and the payroll API."""
 from decimal import Decimal
 
 from sqlalchemy import select

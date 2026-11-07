@@ -1,4 +1,3 @@
-"""One error type for business-rule problems. The API turns it into a clean JSON error."""
 
 
 class BusinessRuleError(Exception):

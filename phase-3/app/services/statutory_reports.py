@@ -1,12 +1,3 @@
-"""Task 14: monthly PF, ESI and TDS reports, and the proof that their totals equal the payroll.
-
-The reports read the STORED payroll of a run (payroll_items): what was actually paid, so a later change of a tax rule
-cannot change a past report. reconcile() then checks every total three ways:
-  1. the report total (built row by row in Python),
-  2. a separate SQL SUM over payroll_items,
-  3. the amount credited to the matching payable account in the run's ledger entry
-     (PF payable 2110 = employee + employer PF, ESI payable 2120 = employee + employer ESI, TDS payable 2130, professional tax 2140).
-"""
 from __future__ import annotations
 
 import csv

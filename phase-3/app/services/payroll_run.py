@@ -1,8 +1,3 @@
-"""Gathers the inputs for a payroll run from the database and runs the engine (Task 7 / LF-07).
-
-The engine itself (app/services/payroll.py) knows nothing about the database. This module is the bridge:
-it uses the Task 5 salary structures, the Task 6 attendance summary rules and the approved adjustments.
-"""
 from __future__ import annotations
 
 from collections import defaultdict

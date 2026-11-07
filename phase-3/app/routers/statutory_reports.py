@@ -1,4 +1,3 @@
-"""Monthly PF, ESI and TDS reports and their reconciliation (Task 14 / LF-14). HR, ACCOUNTANT and ADMIN."""
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Query

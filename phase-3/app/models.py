@@ -1,10 +1,4 @@
-"""One SQLAlchemy model per table.
 
-Task 2 (LF-02): Department, Role, Employee, EmployeeAssignment
-Task 5 (LF-05): SalaryComponent, SalaryRevision, SalaryStructure  (added below)
-
-Money is ALWAYS Numeric/Decimal, never float.
-"""
 from datetime import date, datetime, timezone
 from decimal import Decimal
 

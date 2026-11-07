@@ -1,4 +1,3 @@
-"""The three core financial reports (Task 15 / LF-15). Finance team only: ACCOUNTANT and ADMIN."""
 from datetime import date
 from typing import Literal
 

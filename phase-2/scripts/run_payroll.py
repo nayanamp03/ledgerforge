@@ -1,11 +1,3 @@
-"""Run the payroll engine for every month and compare with the official answer key (Task 7 / LF-07).
-
-    python -m scripts.run_payroll                       # writes docs/evidence/my_payroll.csv and the mismatch log
-    python -m scripts.run_payroll --out my_payroll.csv
-
-Then check it with the course checker (from the 04_Validation_Vault folder of your kit):
-    python verify_ledgerforge.py payroll path\\to\\my_payroll.csv
-"""
 from __future__ import annotations
 
 import argparse

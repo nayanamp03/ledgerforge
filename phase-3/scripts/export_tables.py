@@ -1,11 +1,3 @@
-"""Export tables from YOUR database to CSV files with the same names and columns as the course data (Task 9 and 10).
-
-    python -m scripts.export_tables                 # writes to my_export/
-    python -m scripts.export_tables --out my_export
-
-Then run the course checks on your own data, from the 04_Validation_Vault folder of your kit:
-    python verify_ledgerforge.py checks --data "C:\\path\\to\\ledgerforge\\my_export"
-"""
 from __future__ import annotations
 
 import argparse

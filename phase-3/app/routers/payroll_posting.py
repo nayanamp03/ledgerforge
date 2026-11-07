@@ -1,4 +1,3 @@
-"""Post payroll to the ledger and check that payroll and the books agree (Task 9). HR only (header stand-in until Task 13)."""
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session

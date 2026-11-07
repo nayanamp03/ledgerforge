@@ -1,4 +1,3 @@
-"""Attendance endpoints (Task 6 / LF-06)."""
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session

@@ -1,4 +1,3 @@
-"""Task 6: leave. Apply, approve, reject, balances, and the day-counting rules."""
 from datetime import date
 from decimal import Decimal
 

@@ -1,11 +1,3 @@
-"""Salary logic (Task 5 / LF-05). Pure rules first, database functions after.
-
-Rules the whole module follows
-  * Money is Decimal, never float.
-  * A pay record is valid on day D when  effective_from <= D  and  (effective_to is NULL or D <= effective_to).
-    effective_to is INCLUSIVE and always equals (next effective_from - 1 day).
-  * History is never overwritten. A raise CLOSES the old rows and OPENS new ones.
-"""
 from __future__ import annotations
 
 from dataclasses import dataclass

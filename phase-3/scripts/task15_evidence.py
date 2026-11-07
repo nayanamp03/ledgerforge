@@ -1,10 +1,3 @@
-"""Task 15 evidence: your three reports next to the course tool's official figures.
-
-    python -m scripts.task15_evidence                       # compares with an export of YOUR ledger (no official kit needed)
-    python -m scripts.task15_evidence --official "C:\\path\\to\\03_Data\\csv"   # compares with the OFFICIAL course CSV files
-
-Writes docs/evidence/task15_summary_vs_mine.txt, docs/evidence/task15_trial_balance.csv and docs/evidence/task15_reports.html.
-"""
 from __future__ import annotations
 
 import argparse

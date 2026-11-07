@@ -1,4 +1,3 @@
-"""Task 5: effective-dated pay, boundary dates and revisions."""
 from datetime import date, timedelta
 from decimal import ROUND_HALF_EVEN, Decimal
 

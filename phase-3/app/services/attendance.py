@@ -1,12 +1,3 @@
-"""Attendance logic (Task 6 / LF-06).
-
-The rules are written in README.md ("Attendance and leave rules"). In short:
-  PRESENT / WFH     -> 1 day present (WFH is also counted separately)
-  PAID_LEAVE        -> 1 day paid leave
-  ABSENT_LOP / UNPAID_LEAVE -> 1 day loss of pay
-  HALF_DAY_UNPAID   -> 0.5 day present + 0.5 day loss of pay
-  MISSING_CHECKOUT  -> still present (check-in proves it), overtime 0, reported separately
-"""
 from __future__ import annotations
 
 from calendar import monthrange

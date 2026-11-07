@@ -1,4 +1,3 @@
-"""Task 10: clients, invoices, payments, receivables and check 3."""
 from datetime import date
 from decimal import Decimal
 

@@ -1,20 +1,4 @@
-﻿"""The double-entry ledger (Task 9 / LF-09).
-
-In plain words
-  * Every money event is written as an ENTRY with two or more LINES. A line either DEBITS or CREDITS one account.
-  * Debit and credit are just the left and right column. For one entry, total debits MUST equal total credits.
-    That single rule is what stops money from silently appearing or disappearing.
-  * Accounts grow on their "normal" side: assets and expenses grow with debits; liabilities, equity and income grow with credits.
-  * The accounting equation always holds:  assets = liabilities + equity + (income - expenses).
-
-The rules this module enforces
-  1. An entry must balance, have at least 2 lines, and use only active, non-group accounts. Amounts have at most 2 decimals.
-  2. A line has EITHER a debit OR a credit, never both, never negative, never zero.
-  3. A posted entry is NEVER edited or deleted. A mistake is fixed by posting a REVERSAL (same lines, debit and credit swapped),
-     then the correct entry. The history stays complete and auditable.
-  4. Entries from business events (payroll runs, invoices, payments) can be posted only once.
-"""
-from __future__ import annotations
+﻿from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date, datetime

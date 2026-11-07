@@ -1,7 +1,3 @@
-"""Tax rules as data (Task 14 / LF-14).
-
-Reading the rules and the tax explanation: HR, ACCOUNTANT, ADMIN.
-CHANGING a rule: ADMIN only. Every change is dated, validated and written to the audit trail."""
 from datetime import date
 from decimal import Decimal
 

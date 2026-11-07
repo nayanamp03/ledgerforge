@@ -1,4 +1,3 @@
-"""Task 15: trial balance, profit and loss and balance sheet, checked against the ledger and the official verify tool."""
 import csv
 import io
 from datetime import date

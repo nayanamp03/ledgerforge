@@ -1,12 +1,3 @@
-"""Task 14: change tax rules safely.
-
-Rules are DATA (tax_slabs, tax_parameters) and they are DATED. A change never edits last year's rule:
-
-* It creates a new version that starts on `effective_from` (or, when a version already starts on that exact date,
-  corrects that version and says so in the audit trail).
-* A date inside a period that has already been processed or paid is refused, so closed months can never change.
-* Every change is written to tax_rule_audit: who, when, old value, new value, reason.
-"""
 from __future__ import annotations
 
 from dataclasses import dataclass

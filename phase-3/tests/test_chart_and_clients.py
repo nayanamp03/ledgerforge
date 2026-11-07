@@ -1,4 +1,3 @@
-"""Tasks 9 and 10, reference data: the chart of accounts and the clients load correctly and make sense."""
 import pytest
 from sqlalchemy import func, select
 

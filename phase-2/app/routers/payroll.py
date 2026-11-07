@@ -1,5 +1,3 @@
-"""Payroll endpoints (Task 7 / LF-07). The figures are calculated by the engine, not read from the answer key.
-HR only (stand-in for roles, see app/security.py)."""
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends

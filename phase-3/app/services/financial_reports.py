@@ -1,16 +1,3 @@
-"""Task 15: the three core financial reports, built straight from the ledger (journal_lines + chart_of_accounts).
-
-* Trial balance   : every posting account's debits and credits in a date range.
-* Profit and loss : income - expenses in a date range, grouped under the parent accounts of the chart.
-* Balance sheet   : assets, liabilities and equity on a date, plus profit that is not yet in equity.
-
-GROUP ACCOUNTS (1000 Assets, 2000 Liabilities, 4000 Income, 5000 Expenses ...) are never posted to. They only add up their
-children, and they are added up HERE, once, by walking the parent_code tree. The leaf accounts are the only source of numbers,
-so nothing is counted twice. verify_not_double_counted() proves that no journal line points at a group account.
-
-Only POSTED entries count. A reversal is just another posted entry, so it cancels the original without special handling.
-Money is Decimal, rounded half-up to 2 places.
-"""
 from __future__ import annotations
 
 import csv

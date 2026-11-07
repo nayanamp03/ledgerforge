@@ -1,5 +1,3 @@
-"""Task 7: ONE small test per payroll rule, each from a real row of the official payroll_items data.
-(Pure engine tests: the database is only used to read the rate tables.)"""
 from datetime import date, timedelta
 from decimal import Decimal
 

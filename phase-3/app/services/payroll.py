@@ -1,28 +1,3 @@
-"""The payroll calculation engine (Task 7 / LF-07). PURE FUNCTIONS: no database, no clock, no randomness.
-The same input always gives the same output, so every number can be tested and explained.
-
-Rules in plain English (rates come from statutory_rates, tax_slabs and tax_parameters, never hard-coded):
-
- 1. Payable days     = days employed in the month - loss-of-pay (LOP) days.
- 2. Earned pay       = each fixed component x payable days / calendar days, each rounded to 2 places, then added up.
-                       (LOP is charged per CALENDAR day; half-day unpaid = 0.5 day.)
- 3. Overtime         = only for overtime-eligible roles: hours (max 50) x (monthly fixed gross / 208) x 2.
- 4. Variable pay     = bonus, incentive or spot award. NOT calculated here: HR approves it (an INPUT).
- 5. Gross pay        = earned pay + overtime + variable pay.
- 6. PF (employee)    = 12% of earned basic, where basic is capped at 15,000. The employer pays the same.
-                       Fixed-term contract staff are outside PF and ESI (employees.pf_applicable = N).
- 7. ESI              = only if the monthly fixed gross is 21,000 or less: employee 0.75%, employer 3.25% of gross pay.
- 8. Professional tax = 200 a month when gross pay is 25,000 or more.
- 9. TDS (income tax) = tax on the YEAR's fixed pay (12 x monthly fixed gross - standard deduction) through the slabs,
-                       plus 4% cess, divided by 12 and reduced for LOP days, plus the extra tax caused by the variable pay.
-                       Nothing is due while taxable income is within the rebate limit (with marginal relief just above it).
-10. Other deductions = loans, advances: an INPUT.
-11. Total deductions = PF + ESI + professional tax + TDS + other deductions.
-12. Net pay          = gross pay - total deductions.
-13. Employer cost    = gross pay + employer PF + employer ESI.
-
-Money is Decimal. Every amount is rounded half-up to 2 places at the end of its own rule.
-"""
 from __future__ import annotations
 
 from dataclasses import dataclass, field

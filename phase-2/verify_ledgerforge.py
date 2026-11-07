@@ -1,16 +1,3 @@
-#!/usr/bin/env python3
-"""LedgerForge self-check tool. Tells you whether YOUR results match the official numbers.
-
-Usage (run from this folder):
-  python verify_ledgerforge.py checks                      # run the integrity checks on the official data (see what 'correct' looks like)
-  python verify_ledgerforge.py checks --data my_export/    # run them on CSVs exported from YOUR database (same file/column names as 03_Data/csv)
-  python verify_ledgerforge.py payroll my_payroll.csv      # compare your payroll engine output (LF-07)
-  python verify_ledgerforge.py trial-balance my_tb.csv     # compare your trial balance (LF-15)
-  python verify_ledgerforge.py summary                     # print the official headline totals
-
-my_payroll.csv needs columns: employee_id, run_id, gross_pay, total_deductions, net_pay   (more columns are fine)
-my_tb.csv needs columns: account_code, debit, credit   (totals for the whole period)
-"""
 import sys, os, argparse
 import pandas as pd
 HERE=os.path.dirname(os.path.abspath(__file__)); OFFICIAL=os.path.join(HERE,"..","03_Data","csv")

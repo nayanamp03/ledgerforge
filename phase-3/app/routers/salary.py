@@ -1,4 +1,3 @@
-"""Salary endpoints (Task 5 / LF-05)."""
 from datetime import date
 from decimal import Decimal
 

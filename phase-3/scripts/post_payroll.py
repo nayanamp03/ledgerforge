@@ -1,8 +1,3 @@
-"""Show (and optionally post) the ledger entry for a payroll run, built from the payroll ENGINE (Task 9).
-
-    python -m scripts.post_payroll PR-2025-04            # print the entry as a table and compare it with the ledger
-    python -m scripts.post_payroll PR-2026-09 --post     # post it if it is not in the ledger yet
-"""
 from __future__ import annotations
 
 import argparse

@@ -1,4 +1,3 @@
-"""Safely initialize the payroll chart of accounts."""
 
 from app.database import SessionLocal
 from app.models import ChartOfAccount

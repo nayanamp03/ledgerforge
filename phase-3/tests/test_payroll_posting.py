@@ -1,4 +1,3 @@
-"""Task 9: payroll runs posted to the ledger from the payroll engine's figures."""
 from decimal import Decimal
 
 from sqlalchemy import delete, select

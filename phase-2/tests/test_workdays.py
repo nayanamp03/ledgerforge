@@ -1,4 +1,3 @@
-"""Task 6: working-day rules. Weekends and company holidays are never working days."""
 from datetime import date
 
 from app.services.workdays import count_working_days, is_working_day, load_holidays

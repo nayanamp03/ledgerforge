@@ -1,4 +1,3 @@
-"""Task 3: the loader fills the tables, can be re-run, and never leaves a half-loaded database."""
 import shutil
 from pathlib import Path
 

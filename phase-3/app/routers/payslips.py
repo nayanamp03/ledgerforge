@@ -1,4 +1,3 @@
-"""Payslip endpoints (Task 8 / LF-08). Only the owner or HR may read a payslip (stand-in roles, see app/security.py)."""
 from fastapi import APIRouter, Depends
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
