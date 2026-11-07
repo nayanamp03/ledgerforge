@@ -1,9 +1,0 @@
-.env
-__pycache__/
-*.pyc
-.venv/
-*.db
-.pytest_cache/
-
-task9_export/
-my_export/
