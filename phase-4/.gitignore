@@ -1,0 +1,17 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+*.db
+.pytest_cache/
+
+task9_export/
+my_export/
+
+.coverage
+htmlcov/
+backups/
+*.dump
+*.sqlite
+final_export/
+live_export/

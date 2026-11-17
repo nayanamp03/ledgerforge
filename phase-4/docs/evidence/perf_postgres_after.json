@@ -1,0 +1,39 @@
+{
+  "database": "postgresql",
+  "queries": {
+    "Q1 employee search (name/e-mail contains 'sha')": {
+      "median_ms": 0.34,
+      "plan": "Limit  (cost=0.28..29.69 rows=20 width=23) (actual time=0.010..0.100 rows=20 loops=1) | Buffers: shared hit=23 | ->  Index Scan using employees_pkey on employees  (cost=0.28..97.34 rows=66 width=23) (actual time=0.010..0.098 rows=20 loops=1) | Filter: (((full_name)::text ~~ '%sha%'::text) OR ((work_email)::text ~~ '%sha%'::text))"
+    },
+    "Q2 attendance of one employee, one month": {
+      "median_ms": 0.25,
+      "plan": "Index Scan using ix_attendance_employee_date on attendance  (cost=0.42..31.49 rows=14 width=93) (actual time=0.006..0.008 rows=22 loops=1) | Index Cond: (((employee_id)::text = 'EMP-0100'::text) AND (attendance_date >= '2025-09-01'::date) AND (attendance_date <= '2025-09-30'::date)) | Buffers: shared hit=4 | Planning Time: 0.033 ms"
+    },
+    "Q3 trial balance (sum of every journal line by account)": {
+      "median_ms": 3.03,
+      "plan": "HashAggregate  (cost=335.66..336.26 rows=40 width=69) (actual time=3.291..3.303 rows=40 loops=1) | Group Key: l.account_code | Batches: 1  Memory Usage: 48kB | Buffers: shared hit=136"
+    },
+    "Q4 payroll rows of one month": {
+      "median_ms": 3.93,
+      "plan": "Sort  (cost=45.45..46.45 rows=397 width=238) (actual time=0.206..0.224 rows=397 loops=1) | Sort Key: employee_id | Sort Method: quicksort  Memory: 130kB | Buffers: shared hit=18"
+    },
+    "Q5 ledger lines of one account in a date range": {
+      "median_ms": 1.51,
+      "plan": "Sort  (cost=202.93..204.09 rows=464 width=14) (actual time=0.652..0.675 rows=479 loops=1) | Sort Key: e.entry_date | Sort Method: quicksort  Memory: 43kB | Buffers: shared hit=105"
+    },
+    "Q6 open invoices of one client": {
+      "median_ms": 0.26,
+      "plan": "Index Scan using ix_invoices_status on invoices  (cost=0.15..24.25 rows=11 width=140) (actual time=0.011..0.015 rows=4 loops=1) | Index Cond: ((status)::text = ANY ('{SENT,OVERDUE,PARTIALLY_PAID}'::text[])) | Filter: ((client_id)::text = 'CL-001'::text) | Rows Removed by Filter: 58"
+    },
+    "Q7 who worked in a department on a date": {
+      "median_ms": 0.48,
+      "plan": "Nested Loop  (cost=6.04..80.72 rows=56 width=9) (actual time=0.022..0.110 rows=54 loops=1) | Buffers: shared hit=129 | ->  Bitmap Heap Scan on employee_assignments a  (cost=5.76..28.33 rows=56 width=9) (actual time=0.019..0.041 rows=54 loops=1) | Recheck Cond: (((department_id)::text = 'D03'::text) AND (effective_from <= '2025-09-30'::date))"
+    },
+    "Q8 expenses of one vendor, newest first": {
+      "median_ms": 0.34,
+      "plan": "Sort  (cost=17.08..17.14 rows=22 width=156) (actual time=0.020..0.021 rows=22 loops=1) | Sort Key: expense_date DESC | Sort Method: quicksort  Memory: 28kB | Buffers: shared hit=10"
+    }
+  },
+  "payroll_18_months_seconds": 3.0,
+  "payroll_employee_months": 7340
+}

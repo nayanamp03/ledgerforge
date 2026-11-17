@@ -1,0 +1,2132 @@
+[
+    {
+        "month":  "2025-04",
+        "vendor_id":  "V-002",
+        "vendor_name":  "Synthetic Vendor V-002",
+        "total_spend":  "83367.00"
+    },
+    {
+        "month":  "2025-04",
+        "vendor_id":  "V-003",
+        "vendor_name":  "Synthetic Vendor V-003",
+        "total_spend":  "2730921.20"
+    },
+    {
+        "month":  "2025-04",
+        "vendor_id":  "V-004",
+        "vendor_name":  "Synthetic Vendor V-004",
+        "total_spend":  "403701.60"
+    },
+    {
+        "month":  "2025-04",
+        "vendor_id":  "V-005",
+        "vendor_name":  "Synthetic Vendor V-005",
+        "total_spend":  "53973.20"
+    },
+    {
+        "month":  "2025-04",
+        "vendor_id":  "V-006",
+        "vendor_name":  "Synthetic Vendor V-006",
+        "total_spend":  "197248.80"
+    },
+    {
+        "month":  "2025-04",
+        "vendor_id":  "V-007",
+        "vendor_name":  "Synthetic Vendor V-007",
+        "total_spend":  "177991.20"
+    },
+    {
+        "month":  "2025-04",
+        "vendor_id":  "V-008",
+        "vendor_name":  "Synthetic Vendor V-008",
+        "total_spend":  "321538.20"
+    },
+    {
+        "month":  "2025-04",
+        "vendor_id":  "V-009",
+        "vendor_name":  "Synthetic Vendor V-009",
+        "total_spend":  "1604115.60"
+    },
+    {
+        "month":  "2025-04",
+        "vendor_id":  "V-010",
+        "vendor_name":  "Synthetic Vendor V-010",
+        "total_spend":  "1041385.40"
+    },
+    {
+        "month":  "2025-04",
+        "vendor_id":  "V-012",
+        "vendor_name":  "Synthetic Vendor V-012",
+        "total_spend":  "84334.60"
+    },
+    {
+        "month":  "2025-04",
+        "vendor_id":  "V-015",
+        "vendor_name":  "Synthetic Vendor V-015",
+        "total_spend":  "279657.70"
+    },
+    {
+        "month":  "2025-04",
+        "vendor_id":  "V-016",
+        "vendor_name":  "Synthetic Vendor V-016",
+        "total_spend":  "510300.00"
+    },
+    {
+        "month":  "2025-04",
+        "vendor_id":  "V-017",
+        "vendor_name":  "Synthetic Vendor V-017",
+        "total_spend":  "1107418.20"
+    },
+    {
+        "month":  "2025-04",
+        "vendor_id":  "V-018",
+        "vendor_name":  "Synthetic Vendor V-018",
+        "total_spend":  "257558.60"
+    },
+    {
+        "month":  "2025-04",
+        "vendor_id":  "V-021",
+        "vendor_name":  "Synthetic Vendor V-021",
+        "total_spend":  "513441.60"
+    },
+    {
+        "month":  "2025-04",
+        "vendor_id":  "V-024",
+        "vendor_name":  "Synthetic Vendor V-024",
+        "total_spend":  "527188.60"
+    },
+    {
+        "month":  "2025-04",
+        "vendor_id":  "V-025",
+        "vendor_name":  "Synthetic Vendor V-025",
+        "total_spend":  "53666.40"
+    },
+    {
+        "month":  "2025-04",
+        "vendor_id":  "V-026",
+        "vendor_name":  "Synthetic Vendor V-026",
+        "total_spend":  "235516.20"
+    },
+    {
+        "month":  "2025-04",
+        "vendor_id":  "V-028",
+        "vendor_name":  "Synthetic Vendor V-028",
+        "total_spend":  "2501600.00"
+    },
+    {
+        "month":  "2025-04",
+        "vendor_id":  "V-030",
+        "vendor_name":  "Synthetic Vendor V-030",
+        "total_spend":  "250160.00"
+    },
+    {
+        "month":  "2025-05",
+        "vendor_id":  "V-002",
+        "vendor_name":  "Synthetic Vendor V-002",
+        "total_spend":  "2066758.20"
+    },
+    {
+        "month":  "2025-05",
+        "vendor_id":  "V-003",
+        "vendor_name":  "Synthetic Vendor V-003",
+        "total_spend":  "92063.60"
+    },
+    {
+        "month":  "2025-05",
+        "vendor_id":  "V-004",
+        "vendor_name":  "Synthetic Vendor V-004",
+        "total_spend":  "129446.00"
+    },
+    {
+        "month":  "2025-05",
+        "vendor_id":  "V-005",
+        "vendor_name":  "Synthetic Vendor V-005",
+        "total_spend":  "253912.40"
+    },
+    {
+        "month":  "2025-05",
+        "vendor_id":  "V-007",
+        "vendor_name":  "Synthetic Vendor V-007",
+        "total_spend":  "287837.40"
+    },
+    {
+        "month":  "2025-05",
+        "vendor_id":  "V-008",
+        "vendor_name":  "Synthetic Vendor V-008",
+        "total_spend":  "1548042.00"
+    },
+    {
+        "month":  "2025-05",
+        "vendor_id":  "V-009",
+        "vendor_name":  "Synthetic Vendor V-009",
+        "total_spend":  "29311.20"
+    },
+    {
+        "month":  "2025-05",
+        "vendor_id":  "V-010",
+        "vendor_name":  "Synthetic Vendor V-010",
+        "total_spend":  "201284.40"
+    },
+    {
+        "month":  "2025-05",
+        "vendor_id":  "V-011",
+        "vendor_name":  "Synthetic Vendor V-011",
+        "total_spend":  "114814.00"
+    },
+    {
+        "month":  "2025-05",
+        "vendor_id":  "V-013",
+        "vendor_name":  "Synthetic Vendor V-013",
+        "total_spend":  "547437.40"
+    },
+    {
+        "month":  "2025-05",
+        "vendor_id":  "V-014",
+        "vendor_name":  "Synthetic Vendor V-014",
+        "total_spend":  "430602.90"
+    },
+    {
+        "month":  "2025-05",
+        "vendor_id":  "V-016",
+        "vendor_name":  "Synthetic Vendor V-016",
+        "total_spend":  "47323.50"
+    },
+    {
+        "month":  "2025-05",
+        "vendor_id":  "V-018",
+        "vendor_name":  "Synthetic Vendor V-018",
+        "total_spend":  "686040.20"
+    },
+    {
+        "month":  "2025-05",
+        "vendor_id":  "V-019",
+        "vendor_name":  "Synthetic Vendor V-019",
+        "total_spend":  "468224.00"
+    },
+    {
+        "month":  "2025-05",
+        "vendor_id":  "V-020",
+        "vendor_name":  "Synthetic Vendor V-020",
+        "total_spend":  "724236.80"
+    },
+    {
+        "month":  "2025-05",
+        "vendor_id":  "V-024",
+        "vendor_name":  "Synthetic Vendor V-024",
+        "total_spend":  "427655.60"
+    },
+    {
+        "month":  "2025-05",
+        "vendor_id":  "V-025",
+        "vendor_name":  "Synthetic Vendor V-025",
+        "total_spend":  "392869.20"
+    },
+    {
+        "month":  "2025-05",
+        "vendor_id":  "V-029",
+        "vendor_name":  "Synthetic Vendor V-029",
+        "total_spend":  "191891.60"
+    },
+    {
+        "month":  "2025-06",
+        "vendor_id":  "V-001",
+        "vendor_name":  "Synthetic Vendor V-001",
+        "total_spend":  "283660.20"
+    },
+    {
+        "month":  "2025-06",
+        "vendor_id":  "V-002",
+        "vendor_name":  "Synthetic Vendor V-002",
+        "total_spend":  "2153358.40"
+    },
+    {
+        "month":  "2025-06",
+        "vendor_id":  "V-004",
+        "vendor_name":  "Synthetic Vendor V-004",
+        "total_spend":  "321774.20"
+    },
+    {
+        "month":  "2025-06",
+        "vendor_id":  "V-005",
+        "vendor_name":  "Synthetic Vendor V-005",
+        "total_spend":  "107922.80"
+    },
+    {
+        "month":  "2025-06",
+        "vendor_id":  "V-006",
+        "vendor_name":  "Synthetic Vendor V-006",
+        "total_spend":  "177719.80"
+    },
+    {
+        "month":  "2025-06",
+        "vendor_id":  "V-007",
+        "vendor_name":  "Synthetic Vendor V-007",
+        "total_spend":  "147216.80"
+    },
+    {
+        "month":  "2025-06",
+        "vendor_id":  "V-008",
+        "vendor_name":  "Synthetic Vendor V-008",
+        "total_spend":  "1637899.00"
+    },
+    {
+        "month":  "2025-06",
+        "vendor_id":  "V-013",
+        "vendor_name":  "Synthetic Vendor V-013",
+        "total_spend":  "974809.80"
+    },
+    {
+        "month":  "2025-06",
+        "vendor_id":  "V-015",
+        "vendor_name":  "Synthetic Vendor V-015",
+        "total_spend":  "282430.40"
+    },
+    {
+        "month":  "2025-06",
+        "vendor_id":  "V-016",
+        "vendor_name":  "Synthetic Vendor V-016",
+        "total_spend":  "272002.50"
+    },
+    {
+        "month":  "2025-06",
+        "vendor_id":  "V-017",
+        "vendor_name":  "Synthetic Vendor V-017",
+        "total_spend":  "951363.20"
+    },
+    {
+        "month":  "2025-06",
+        "vendor_id":  "V-018",
+        "vendor_name":  "Synthetic Vendor V-018",
+        "total_spend":  "294280.20"
+    },
+    {
+        "month":  "2025-06",
+        "vendor_id":  "V-022",
+        "vendor_name":  "Synthetic Vendor V-022",
+        "total_spend":  "581114.60"
+    },
+    {
+        "month":  "2025-06",
+        "vendor_id":  "V-023",
+        "vendor_name":  "Synthetic Vendor V-023",
+        "total_spend":  "681662.40"
+    },
+    {
+        "month":  "2025-06",
+        "vendor_id":  "V-024",
+        "vendor_name":  "Synthetic Vendor V-024",
+        "total_spend":  "66127.20"
+    },
+    {
+        "month":  "2025-06",
+        "vendor_id":  "V-025",
+        "vendor_name":  "Synthetic Vendor V-025",
+        "total_spend":  "245333.80"
+    },
+    {
+        "month":  "2025-06",
+        "vendor_id":  "V-026",
+        "vendor_name":  "Synthetic Vendor V-026",
+        "total_spend":  "103273.60"
+    },
+    {
+        "month":  "2025-06",
+        "vendor_id":  "V-029",
+        "vendor_name":  "Synthetic Vendor V-029",
+        "total_spend":  "216624.40"
+    },
+    {
+        "month":  "2025-07",
+        "vendor_id":  "V-001",
+        "vendor_name":  "Synthetic Vendor V-001",
+        "total_spend":  "1414572.20"
+    },
+    {
+        "month":  "2025-07",
+        "vendor_id":  "V-002",
+        "vendor_name":  "Synthetic Vendor V-002",
+        "total_spend":  "816029.00"
+    },
+    {
+        "month":  "2025-07",
+        "vendor_id":  "V-004",
+        "vendor_name":  "Synthetic Vendor V-004",
+        "total_spend":  "97491.60"
+    },
+    {
+        "month":  "2025-07",
+        "vendor_id":  "V-005",
+        "vendor_name":  "Synthetic Vendor V-005",
+        "total_spend":  "334600.80"
+    },
+    {
+        "month":  "2025-07",
+        "vendor_id":  "V-006",
+        "vendor_name":  "Synthetic Vendor V-006",
+        "total_spend":  "297419.00"
+    },
+    {
+        "month":  "2025-07",
+        "vendor_id":  "V-008",
+        "vendor_name":  "Synthetic Vendor V-008",
+        "total_spend":  "934512.80"
+    },
+    {
+        "month":  "2025-07",
+        "vendor_id":  "V-009",
+        "vendor_name":  "Synthetic Vendor V-009",
+        "total_spend":  "692742.60"
+    },
+    {
+        "month":  "2025-07",
+        "vendor_id":  "V-010",
+        "vendor_name":  "Synthetic Vendor V-010",
+        "total_spend":  "825811.20"
+    },
+    {
+        "month":  "2025-07",
+        "vendor_id":  "V-013",
+        "vendor_name":  "Synthetic Vendor V-013",
+        "total_spend":  "66422.20"
+    },
+    {
+        "month":  "2025-07",
+        "vendor_id":  "V-014",
+        "vendor_name":  "Synthetic Vendor V-014",
+        "total_spend":  "115605.00"
+    },
+    {
+        "month":  "2025-07",
+        "vendor_id":  "V-015",
+        "vendor_name":  "Synthetic Vendor V-015",
+        "total_spend":  "106942.50"
+    },
+    {
+        "month":  "2025-07",
+        "vendor_id":  "V-016",
+        "vendor_name":  "Synthetic Vendor V-016",
+        "total_spend":  "629070.40"
+    },
+    {
+        "month":  "2025-07",
+        "vendor_id":  "V-017",
+        "vendor_name":  "Synthetic Vendor V-017",
+        "total_spend":  "1297091.40"
+    },
+    {
+        "month":  "2025-07",
+        "vendor_id":  "V-022",
+        "vendor_name":  "Synthetic Vendor V-022",
+        "total_spend":  "570707.00"
+    },
+    {
+        "month":  "2025-07",
+        "vendor_id":  "V-024",
+        "vendor_name":  "Synthetic Vendor V-024",
+        "total_spend":  "689651.00"
+    },
+    {
+        "month":  "2025-07",
+        "vendor_id":  "V-025",
+        "vendor_name":  "Synthetic Vendor V-025",
+        "total_spend":  "26750.60"
+    },
+    {
+        "month":  "2025-07",
+        "vendor_id":  "V-026",
+        "vendor_name":  "Synthetic Vendor V-026",
+        "total_spend":  "295837.80"
+    },
+    {
+        "month":  "2025-07",
+        "vendor_id":  "V-028",
+        "vendor_name":  "Synthetic Vendor V-028",
+        "total_spend":  "1982742.20"
+    },
+    {
+        "month":  "2025-07",
+        "vendor_id":  "V-029",
+        "vendor_name":  "Synthetic Vendor V-029",
+        "total_spend":  "143735.80"
+    },
+    {
+        "month":  "2025-07",
+        "vendor_id":  "V-030",
+        "vendor_name":  "Synthetic Vendor V-030",
+        "total_spend":  "54539.60"
+    },
+    {
+        "month":  "2025-08",
+        "vendor_id":  "V-001",
+        "vendor_name":  "Synthetic Vendor V-001",
+        "total_spend":  "642958.40"
+    },
+    {
+        "month":  "2025-08",
+        "vendor_id":  "V-002",
+        "vendor_name":  "Synthetic Vendor V-002",
+        "total_spend":  "1032028.00"
+    },
+    {
+        "month":  "2025-08",
+        "vendor_id":  "V-003",
+        "vendor_name":  "Synthetic Vendor V-003",
+        "total_spend":  "575391.60"
+    },
+    {
+        "month":  "2025-08",
+        "vendor_id":  "V-004",
+        "vendor_name":  "Synthetic Vendor V-004",
+        "total_spend":  "418215.60"
+    },
+    {
+        "month":  "2025-08",
+        "vendor_id":  "V-006",
+        "vendor_name":  "Synthetic Vendor V-006",
+        "total_spend":  "300050.40"
+    },
+    {
+        "month":  "2025-08",
+        "vendor_id":  "V-008",
+        "vendor_name":  "Synthetic Vendor V-008",
+        "total_spend":  "1511143.40"
+    },
+    {
+        "month":  "2025-08",
+        "vendor_id":  "V-009",
+        "vendor_name":  "Synthetic Vendor V-009",
+        "total_spend":  "5510.60"
+    },
+    {
+        "month":  "2025-08",
+        "vendor_id":  "V-010",
+        "vendor_name":  "Synthetic Vendor V-010",
+        "total_spend":  "89998.60"
+    },
+    {
+        "month":  "2025-08",
+        "vendor_id":  "V-012",
+        "vendor_name":  "Synthetic Vendor V-012",
+        "total_spend":  "232825.80"
+    },
+    {
+        "month":  "2025-08",
+        "vendor_id":  "V-013",
+        "vendor_name":  "Synthetic Vendor V-013",
+        "total_spend":  "577326.80"
+    },
+    {
+        "month":  "2025-08",
+        "vendor_id":  "V-014",
+        "vendor_name":  "Synthetic Vendor V-014",
+        "total_spend":  "424732.70"
+    },
+    {
+        "month":  "2025-08",
+        "vendor_id":  "V-016",
+        "vendor_name":  "Synthetic Vendor V-016",
+        "total_spend":  "205033.50"
+    },
+    {
+        "month":  "2025-08",
+        "vendor_id":  "V-018",
+        "vendor_name":  "Synthetic Vendor V-018",
+        "total_spend":  "1458102.40"
+    },
+    {
+        "month":  "2025-08",
+        "vendor_id":  "V-019",
+        "vendor_name":  "Synthetic Vendor V-019",
+        "total_spend":  "43860.60"
+    },
+    {
+        "month":  "2025-08",
+        "vendor_id":  "V-020",
+        "vendor_name":  "Synthetic Vendor V-020",
+        "total_spend":  "288002.60"
+    },
+    {
+        "month":  "2025-08",
+        "vendor_id":  "V-022",
+        "vendor_name":  "Synthetic Vendor V-022",
+        "total_spend":  "384562.00"
+    },
+    {
+        "month":  "2025-08",
+        "vendor_id":  "V-023",
+        "vendor_name":  "Synthetic Vendor V-023",
+        "total_spend":  "234513.20"
+    },
+    {
+        "month":  "2025-08",
+        "vendor_id":  "V-024",
+        "vendor_name":  "Synthetic Vendor V-024",
+        "total_spend":  "279801.60"
+    },
+    {
+        "month":  "2025-08",
+        "vendor_id":  "V-026",
+        "vendor_name":  "Synthetic Vendor V-026",
+        "total_spend":  "245876.60"
+    },
+    {
+        "month":  "2025-08",
+        "vendor_id":  "V-029",
+        "vendor_name":  "Synthetic Vendor V-029",
+        "total_spend":  "81077.80"
+    },
+    {
+        "month":  "2025-08",
+        "vendor_id":  "V-030",
+        "vendor_name":  "Synthetic Vendor V-030",
+        "total_spend":  "118955.80"
+    },
+    {
+        "month":  "2025-09",
+        "vendor_id":  "V-001",
+        "vendor_name":  "Synthetic Vendor V-001",
+        "total_spend":  "286740.00"
+    },
+    {
+        "month":  "2025-09",
+        "vendor_id":  "V-003",
+        "vendor_name":  "Synthetic Vendor V-003",
+        "total_spend":  "2214742.00"
+    },
+    {
+        "month":  "2025-09",
+        "vendor_id":  "V-004",
+        "vendor_name":  "Synthetic Vendor V-004",
+        "total_spend":  "231940.80"
+    },
+    {
+        "month":  "2025-09",
+        "vendor_id":  "V-005",
+        "vendor_name":  "Synthetic Vendor V-005",
+        "total_spend":  "232259.40"
+    },
+    {
+        "month":  "2025-09",
+        "vendor_id":  "V-006",
+        "vendor_name":  "Synthetic Vendor V-006",
+        "total_spend":  "333538.80"
+    },
+    {
+        "month":  "2025-09",
+        "vendor_id":  "V-009",
+        "vendor_name":  "Synthetic Vendor V-009",
+        "total_spend":  "1712510.40"
+    },
+    {
+        "month":  "2025-09",
+        "vendor_id":  "V-010",
+        "vendor_name":  "Synthetic Vendor V-010",
+        "total_spend":  "618331.80"
+    },
+    {
+        "month":  "2025-09",
+        "vendor_id":  "V-011",
+        "vendor_name":  "Synthetic Vendor V-011",
+        "total_spend":  "333704.00"
+    },
+    {
+        "month":  "2025-09",
+        "vendor_id":  "V-012",
+        "vendor_name":  "Synthetic Vendor V-012",
+        "total_spend":  "48568.80"
+    },
+    {
+        "month":  "2025-09",
+        "vendor_id":  "V-015",
+        "vendor_name":  "Synthetic Vendor V-015",
+        "total_spend":  "109914.00"
+    },
+    {
+        "month":  "2025-09",
+        "vendor_id":  "V-016",
+        "vendor_name":  "Synthetic Vendor V-016",
+        "total_spend":  "316349.60"
+    },
+    {
+        "month":  "2025-09",
+        "vendor_id":  "V-017",
+        "vendor_name":  "Synthetic Vendor V-017",
+        "total_spend":  "30727.20"
+    },
+    {
+        "month":  "2025-09",
+        "vendor_id":  "V-018",
+        "vendor_name":  "Synthetic Vendor V-018",
+        "total_spend":  "1058519.00"
+    },
+    {
+        "month":  "2025-09",
+        "vendor_id":  "V-019",
+        "vendor_name":  "Synthetic Vendor V-019",
+        "total_spend":  "191301.60"
+    },
+    {
+        "month":  "2025-09",
+        "vendor_id":  "V-020",
+        "vendor_name":  "Synthetic Vendor V-020",
+        "total_spend":  "558352.40"
+    },
+    {
+        "month":  "2025-09",
+        "vendor_id":  "V-022",
+        "vendor_name":  "Synthetic Vendor V-022",
+        "total_spend":  "246148.00"
+    },
+    {
+        "month":  "2025-09",
+        "vendor_id":  "V-023",
+        "vendor_name":  "Synthetic Vendor V-023",
+        "total_spend":  "188245.40"
+    },
+    {
+        "month":  "2025-09",
+        "vendor_id":  "V-024",
+        "vendor_name":  "Synthetic Vendor V-024",
+        "total_spend":  "20650.00"
+    },
+    {
+        "month":  "2025-09",
+        "vendor_id":  "V-026",
+        "vendor_name":  "Synthetic Vendor V-026",
+        "total_spend":  "393836.80"
+    },
+    {
+        "month":  "2025-09",
+        "vendor_id":  "V-029",
+        "vendor_name":  "Synthetic Vendor V-029",
+        "total_spend":  "57879.00"
+    },
+    {
+        "month":  "2025-09",
+        "vendor_id":  "V-030",
+        "vendor_name":  "Synthetic Vendor V-030",
+        "total_spend":  "164468.40"
+    },
+    {
+        "month":  "2025-10",
+        "vendor_id":  "V-001",
+        "vendor_name":  "Synthetic Vendor V-001",
+        "total_spend":  "1772678.60"
+    },
+    {
+        "month":  "2025-10",
+        "vendor_id":  "V-002",
+        "vendor_name":  "Synthetic Vendor V-002",
+        "total_spend":  "622485.40"
+    },
+    {
+        "month":  "2025-10",
+        "vendor_id":  "V-005",
+        "vendor_name":  "Synthetic Vendor V-005",
+        "total_spend":  "427938.80"
+    },
+    {
+        "month":  "2025-10",
+        "vendor_id":  "V-006",
+        "vendor_name":  "Synthetic Vendor V-006",
+        "total_spend":  "125304.20"
+    },
+    {
+        "month":  "2025-10",
+        "vendor_id":  "V-007",
+        "vendor_name":  "Synthetic Vendor V-007",
+        "total_spend":  "194051.00"
+    },
+    {
+        "month":  "2025-10",
+        "vendor_id":  "V-008",
+        "vendor_name":  "Synthetic Vendor V-008",
+        "total_spend":  "753795.80"
+    },
+    {
+        "month":  "2025-10",
+        "vendor_id":  "V-009",
+        "vendor_name":  "Synthetic Vendor V-009",
+        "total_spend":  "891442.80"
+    },
+    {
+        "month":  "2025-10",
+        "vendor_id":  "V-010",
+        "vendor_name":  "Synthetic Vendor V-010",
+        "total_spend":  "606626.20"
+    },
+    {
+        "month":  "2025-10",
+        "vendor_id":  "V-011",
+        "vendor_name":  "Synthetic Vendor V-011",
+        "total_spend":  "276155.40"
+    },
+    {
+        "month":  "2025-10",
+        "vendor_id":  "V-013",
+        "vendor_name":  "Synthetic Vendor V-013",
+        "total_spend":  "75272.20"
+    },
+    {
+        "month":  "2025-10",
+        "vendor_id":  "V-014",
+        "vendor_name":  "Synthetic Vendor V-014",
+        "total_spend":  "591987.20"
+    },
+    {
+        "month":  "2025-10",
+        "vendor_id":  "V-015",
+        "vendor_name":  "Synthetic Vendor V-015",
+        "total_spend":  "53345.60"
+    },
+    {
+        "month":  "2025-10",
+        "vendor_id":  "V-016",
+        "vendor_name":  "Synthetic Vendor V-016",
+        "total_spend":  "160440.00"
+    },
+    {
+        "month":  "2025-10",
+        "vendor_id":  "V-017",
+        "vendor_name":  "Synthetic Vendor V-017",
+        "total_spend":  "1021313.60"
+    },
+    {
+        "month":  "2025-10",
+        "vendor_id":  "V-018",
+        "vendor_name":  "Synthetic Vendor V-018",
+        "total_spend":  "638863.80"
+    },
+    {
+        "month":  "2025-10",
+        "vendor_id":  "V-019",
+        "vendor_name":  "Synthetic Vendor V-019",
+        "total_spend":  "45677.80"
+    },
+    {
+        "month":  "2025-10",
+        "vendor_id":  "V-020",
+        "vendor_name":  "Synthetic Vendor V-020",
+        "total_spend":  "335072.80"
+    },
+    {
+        "month":  "2025-10",
+        "vendor_id":  "V-022",
+        "vendor_name":  "Synthetic Vendor V-022",
+        "total_spend":  "21594.00"
+    },
+    {
+        "month":  "2025-10",
+        "vendor_id":  "V-023",
+        "vendor_name":  "Synthetic Vendor V-023",
+        "total_spend":  "115651.80"
+    },
+    {
+        "month":  "2025-10",
+        "vendor_id":  "V-024",
+        "vendor_name":  "Synthetic Vendor V-024",
+        "total_spend":  "699279.80"
+    },
+    {
+        "month":  "2025-10",
+        "vendor_id":  "V-025",
+        "vendor_name":  "Synthetic Vendor V-025",
+        "total_spend":  "249192.40"
+    },
+    {
+        "month":  "2025-10",
+        "vendor_id":  "V-026",
+        "vendor_name":  "Synthetic Vendor V-026",
+        "total_spend":  "57489.60"
+    },
+    {
+        "month":  "2025-10",
+        "vendor_id":  "V-028",
+        "vendor_name":  "Synthetic Vendor V-028",
+        "total_spend":  "2129038.60"
+    },
+    {
+        "month":  "2025-10",
+        "vendor_id":  "V-029",
+        "vendor_name":  "Synthetic Vendor V-029",
+        "total_spend":  "76959.60"
+    },
+    {
+        "month":  "2025-10",
+        "vendor_id":  "V-030",
+        "vendor_name":  "Synthetic Vendor V-030",
+        "total_spend":  "135936.00"
+    },
+    {
+        "month":  "2025-11",
+        "vendor_id":  "V-001",
+        "vendor_name":  "Synthetic Vendor V-001",
+        "total_spend":  "1213075.40"
+    },
+    {
+        "month":  "2025-11",
+        "vendor_id":  "V-003",
+        "vendor_name":  "Synthetic Vendor V-003",
+        "total_spend":  "1061492.60"
+    },
+    {
+        "month":  "2025-11",
+        "vendor_id":  "V-004",
+        "vendor_name":  "Synthetic Vendor V-004",
+        "total_spend":  "382390.80"
+    },
+    {
+        "month":  "2025-11",
+        "vendor_id":  "V-007",
+        "vendor_name":  "Synthetic Vendor V-007",
+        "total_spend":  "303283.60"
+    },
+    {
+        "month":  "2025-11",
+        "vendor_id":  "V-008",
+        "vendor_name":  "Synthetic Vendor V-008",
+        "total_spend":  "1367891.40"
+    },
+    {
+        "month":  "2025-11",
+        "vendor_id":  "V-009",
+        "vendor_name":  "Synthetic Vendor V-009",
+        "total_spend":  "302044.60"
+    },
+    {
+        "month":  "2025-11",
+        "vendor_id":  "V-010",
+        "vendor_name":  "Synthetic Vendor V-010",
+        "total_spend":  "219680.60"
+    },
+    {
+        "month":  "2025-11",
+        "vendor_id":  "V-011",
+        "vendor_name":  "Synthetic Vendor V-011",
+        "total_spend":  "436128.00"
+    },
+    {
+        "month":  "2025-11",
+        "vendor_id":  "V-012",
+        "vendor_name":  "Synthetic Vendor V-012",
+        "total_spend":  "254018.60"
+    },
+    {
+        "month":  "2025-11",
+        "vendor_id":  "V-014",
+        "vendor_name":  "Synthetic Vendor V-014",
+        "total_spend":  "152239.50"
+    },
+    {
+        "month":  "2025-11",
+        "vendor_id":  "V-015",
+        "vendor_name":  "Synthetic Vendor V-015",
+        "total_spend":  "13870.50"
+    },
+    {
+        "month":  "2025-11",
+        "vendor_id":  "V-016",
+        "vendor_name":  "Synthetic Vendor V-016",
+        "total_spend":  "489428.80"
+    },
+    {
+        "month":  "2025-11",
+        "vendor_id":  "V-017",
+        "vendor_name":  "Synthetic Vendor V-017",
+        "total_spend":  "1126770.20"
+    },
+    {
+        "month":  "2025-11",
+        "vendor_id":  "V-019",
+        "vendor_name":  "Synthetic Vendor V-019",
+        "total_spend":  "726136.60"
+    },
+    {
+        "month":  "2025-11",
+        "vendor_id":  "V-020",
+        "vendor_name":  "Synthetic Vendor V-020",
+        "total_spend":  "1428354.60"
+    },
+    {
+        "month":  "2025-11",
+        "vendor_id":  "V-023",
+        "vendor_name":  "Synthetic Vendor V-023",
+        "total_spend":  "180138.80"
+    },
+    {
+        "month":  "2025-11",
+        "vendor_id":  "V-024",
+        "vendor_name":  "Synthetic Vendor V-024",
+        "total_spend":  "120796.60"
+    },
+    {
+        "month":  "2025-11",
+        "vendor_id":  "V-026",
+        "vendor_name":  "Synthetic Vendor V-026",
+        "total_spend":  "279199.80"
+    },
+    {
+        "month":  "2025-11",
+        "vendor_id":  "V-030",
+        "vendor_name":  "Synthetic Vendor V-030",
+        "total_spend":  "202193.00"
+    },
+    {
+        "month":  "2025-12",
+        "vendor_id":  "V-001",
+        "vendor_name":  "Synthetic Vendor V-001",
+        "total_spend":  "1746919.20"
+    },
+    {
+        "month":  "2025-12",
+        "vendor_id":  "V-002",
+        "vendor_name":  "Synthetic Vendor V-002",
+        "total_spend":  "703221.00"
+    },
+    {
+        "month":  "2025-12",
+        "vendor_id":  "V-003",
+        "vendor_name":  "Synthetic Vendor V-003",
+        "total_spend":  "62693.40"
+    },
+    {
+        "month":  "2025-12",
+        "vendor_id":  "V-004",
+        "vendor_name":  "Synthetic Vendor V-004",
+        "total_spend":  "204989.60"
+    },
+    {
+        "month":  "2025-12",
+        "vendor_id":  "V-005",
+        "vendor_name":  "Synthetic Vendor V-005",
+        "total_spend":  "262455.60"
+    },
+    {
+        "month":  "2025-12",
+        "vendor_id":  "V-006",
+        "vendor_name":  "Synthetic Vendor V-006",
+        "total_spend":  "335049.20"
+    },
+    {
+        "month":  "2025-12",
+        "vendor_id":  "V-008",
+        "vendor_name":  "Synthetic Vendor V-008",
+        "total_spend":  "897968.20"
+    },
+    {
+        "month":  "2025-12",
+        "vendor_id":  "V-009",
+        "vendor_name":  "Synthetic Vendor V-009",
+        "total_spend":  "1031839.20"
+    },
+    {
+        "month":  "2025-12",
+        "vendor_id":  "V-010",
+        "vendor_name":  "Synthetic Vendor V-010",
+        "total_spend":  "1005124.00"
+    },
+    {
+        "month":  "2025-12",
+        "vendor_id":  "V-014",
+        "vendor_name":  "Synthetic Vendor V-014",
+        "total_spend":  "121726.50"
+    },
+    {
+        "month":  "2025-12",
+        "vendor_id":  "V-016",
+        "vendor_name":  "Synthetic Vendor V-016",
+        "total_spend":  "253090.60"
+    },
+    {
+        "month":  "2025-12",
+        "vendor_id":  "V-018",
+        "vendor_name":  "Synthetic Vendor V-018",
+        "total_spend":  "401731.00"
+    },
+    {
+        "month":  "2025-12",
+        "vendor_id":  "V-019",
+        "vendor_name":  "Synthetic Vendor V-019",
+        "total_spend":  "1093718.40"
+    },
+    {
+        "month":  "2025-12",
+        "vendor_id":  "V-020",
+        "vendor_name":  "Synthetic Vendor V-020",
+        "total_spend":  "556724.00"
+    },
+    {
+        "month":  "2025-12",
+        "vendor_id":  "V-024",
+        "vendor_name":  "Synthetic Vendor V-024",
+        "total_spend":  "864137.60"
+    },
+    {
+        "month":  "2025-12",
+        "vendor_id":  "V-026",
+        "vendor_name":  "Synthetic Vendor V-026",
+        "total_spend":  "356950.00"
+    },
+    {
+        "month":  "2025-12",
+        "vendor_id":  "V-029",
+        "vendor_name":  "Synthetic Vendor V-029",
+        "total_spend":  "223362.20"
+    },
+    {
+        "month":  "2026-01",
+        "vendor_id":  "V-002",
+        "vendor_name":  "Synthetic Vendor V-002",
+        "total_spend":  "1526188.40"
+    },
+    {
+        "month":  "2026-01",
+        "vendor_id":  "V-003",
+        "vendor_name":  "Synthetic Vendor V-003",
+        "total_spend":  "776050.60"
+    },
+    {
+        "month":  "2026-01",
+        "vendor_id":  "V-005",
+        "vendor_name":  "Synthetic Vendor V-005",
+        "total_spend":  "378721.00"
+    },
+    {
+        "month":  "2026-01",
+        "vendor_id":  "V-006",
+        "vendor_name":  "Synthetic Vendor V-006",
+        "total_spend":  "306965.20"
+    },
+    {
+        "month":  "2026-01",
+        "vendor_id":  "V-008",
+        "vendor_name":  "Synthetic Vendor V-008",
+        "total_spend":  "604502.20"
+    },
+    {
+        "month":  "2026-01",
+        "vendor_id":  "V-009",
+        "vendor_name":  "Synthetic Vendor V-009",
+        "total_spend":  "974538.40"
+    },
+    {
+        "month":  "2026-01",
+        "vendor_id":  "V-012",
+        "vendor_name":  "Synthetic Vendor V-012",
+        "total_spend":  "920895.60"
+    },
+    {
+        "month":  "2026-01",
+        "vendor_id":  "V-014",
+        "vendor_name":  "Synthetic Vendor V-014",
+        "total_spend":  "67110.40"
+    },
+    {
+        "month":  "2026-01",
+        "vendor_id":  "V-015",
+        "vendor_name":  "Synthetic Vendor V-015",
+        "total_spend":  "162792.00"
+    },
+    {
+        "month":  "2026-01",
+        "vendor_id":  "V-016",
+        "vendor_name":  "Synthetic Vendor V-016",
+        "total_spend":  "593600.70"
+    },
+    {
+        "month":  "2026-01",
+        "vendor_id":  "V-017",
+        "vendor_name":  "Synthetic Vendor V-017",
+        "total_spend":  "148137.20"
+    },
+    {
+        "month":  "2026-01",
+        "vendor_id":  "V-018",
+        "vendor_name":  "Synthetic Vendor V-018",
+        "total_spend":  "857281.80"
+    },
+    {
+        "month":  "2026-01",
+        "vendor_id":  "V-019",
+        "vendor_name":  "Synthetic Vendor V-019",
+        "total_spend":  "256343.20"
+    },
+    {
+        "month":  "2026-01",
+        "vendor_id":  "V-021",
+        "vendor_name":  "Synthetic Vendor V-021",
+        "total_spend":  "834507.80"
+    },
+    {
+        "month":  "2026-01",
+        "vendor_id":  "V-022",
+        "vendor_name":  "Synthetic Vendor V-022",
+        "total_spend":  "56876.00"
+    },
+    {
+        "month":  "2026-01",
+        "vendor_id":  "V-023",
+        "vendor_name":  "Synthetic Vendor V-023",
+        "total_spend":  "418498.80"
+    },
+    {
+        "month":  "2026-01",
+        "vendor_id":  "V-025",
+        "vendor_name":  "Synthetic Vendor V-025",
+        "total_spend":  "308758.80"
+    },
+    {
+        "month":  "2026-01",
+        "vendor_id":  "V-027",
+        "vendor_name":  "Synthetic Vendor V-027",
+        "total_spend":  "1666820.80"
+    },
+    {
+        "month":  "2026-01",
+        "vendor_id":  "V-028",
+        "vendor_name":  "Synthetic Vendor V-028",
+        "total_spend":  "379617.80"
+    },
+    {
+        "month":  "2026-01",
+        "vendor_id":  "V-029",
+        "vendor_name":  "Synthetic Vendor V-029",
+        "total_spend":  "204647.40"
+    },
+    {
+        "month":  "2026-02",
+        "vendor_id":  "V-001",
+        "vendor_name":  "Synthetic Vendor V-001",
+        "total_spend":  "1351170.80"
+    },
+    {
+        "month":  "2026-02",
+        "vendor_id":  "V-002",
+        "vendor_name":  "Synthetic Vendor V-002",
+        "total_spend":  "446512.00"
+    },
+    {
+        "month":  "2026-02",
+        "vendor_id":  "V-003",
+        "vendor_name":  "Synthetic Vendor V-003",
+        "total_spend":  "541053.60"
+    },
+    {
+        "month":  "2026-02",
+        "vendor_id":  "V-005",
+        "vendor_name":  "Synthetic Vendor V-005",
+        "total_spend":  "429638.00"
+    },
+    {
+        "month":  "2026-02",
+        "vendor_id":  "V-006",
+        "vendor_name":  "Synthetic Vendor V-006",
+        "total_spend":  "128242.40"
+    },
+    {
+        "month":  "2026-02",
+        "vendor_id":  "V-007",
+        "vendor_name":  "Synthetic Vendor V-007",
+        "total_spend":  "183584.40"
+    },
+    {
+        "month":  "2026-02",
+        "vendor_id":  "V-008",
+        "vendor_name":  "Synthetic Vendor V-008",
+        "total_spend":  "48061.40"
+    },
+    {
+        "month":  "2026-02",
+        "vendor_id":  "V-009",
+        "vendor_name":  "Synthetic Vendor V-009",
+        "total_spend":  "1593873.20"
+    },
+    {
+        "month":  "2026-02",
+        "vendor_id":  "V-013",
+        "vendor_name":  "Synthetic Vendor V-013",
+        "total_spend":  "935492.20"
+    },
+    {
+        "month":  "2026-02",
+        "vendor_id":  "V-015",
+        "vendor_name":  "Synthetic Vendor V-015",
+        "total_spend":  "468305.60"
+    },
+    {
+        "month":  "2026-02",
+        "vendor_id":  "V-016",
+        "vendor_name":  "Synthetic Vendor V-016",
+        "total_spend":  "380507.40"
+    },
+    {
+        "month":  "2026-02",
+        "vendor_id":  "V-017",
+        "vendor_name":  "Synthetic Vendor V-017",
+        "total_spend":  "247870.80"
+    },
+    {
+        "month":  "2026-02",
+        "vendor_id":  "V-018",
+        "vendor_name":  "Synthetic Vendor V-018",
+        "total_spend":  "1005879.20"
+    },
+    {
+        "month":  "2026-02",
+        "vendor_id":  "V-020",
+        "vendor_name":  "Synthetic Vendor V-020",
+        "total_spend":  "529171.00"
+    },
+    {
+        "month":  "2026-02",
+        "vendor_id":  "V-022",
+        "vendor_name":  "Synthetic Vendor V-022",
+        "total_spend":  "22384.60"
+    },
+    {
+        "month":  "2026-02",
+        "vendor_id":  "V-023",
+        "vendor_name":  "Synthetic Vendor V-023",
+        "total_spend":  "432835.80"
+    },
+    {
+        "month":  "2026-02",
+        "vendor_id":  "V-024",
+        "vendor_name":  "Synthetic Vendor V-024",
+        "total_spend":  "244625.80"
+    },
+    {
+        "month":  "2026-02",
+        "vendor_id":  "V-025",
+        "vendor_name":  "Synthetic Vendor V-025",
+        "total_spend":  "22054.20"
+    },
+    {
+        "month":  "2026-02",
+        "vendor_id":  "V-026",
+        "vendor_name":  "Synthetic Vendor V-026",
+        "total_spend":  "202027.80"
+    },
+    {
+        "month":  "2026-02",
+        "vendor_id":  "V-030",
+        "vendor_name":  "Synthetic Vendor V-030",
+        "total_spend":  "207892.40"
+    },
+    {
+        "month":  "2026-03",
+        "vendor_id":  "V-002",
+        "vendor_name":  "Synthetic Vendor V-002",
+        "total_spend":  "717227.60"
+    },
+    {
+        "month":  "2026-03",
+        "vendor_id":  "V-003",
+        "vendor_name":  "Synthetic Vendor V-003",
+        "total_spend":  "1889345.20"
+    },
+    {
+        "month":  "2026-03",
+        "vendor_id":  "V-004",
+        "vendor_name":  "Synthetic Vendor V-004",
+        "total_spend":  "128124.40"
+    },
+    {
+        "month":  "2026-03",
+        "vendor_id":  "V-005",
+        "vendor_name":  "Synthetic Vendor V-005",
+        "total_spend":  "360171.40"
+    },
+    {
+        "month":  "2026-03",
+        "vendor_id":  "V-007",
+        "vendor_name":  "Synthetic Vendor V-007",
+        "total_spend":  "347545.40"
+    },
+    {
+        "month":  "2026-03",
+        "vendor_id":  "V-009",
+        "vendor_name":  "Synthetic Vendor V-009",
+        "total_spend":  "2074534.40"
+    },
+    {
+        "month":  "2026-03",
+        "vendor_id":  "V-010",
+        "vendor_name":  "Synthetic Vendor V-010",
+        "total_spend":  "256791.60"
+    },
+    {
+        "month":  "2026-03",
+        "vendor_id":  "V-011",
+        "vendor_name":  "Synthetic Vendor V-011",
+        "total_spend":  "550458.20"
+    },
+    {
+        "month":  "2026-03",
+        "vendor_id":  "V-012",
+        "vendor_name":  "Synthetic Vendor V-012",
+        "total_spend":  "235374.60"
+    },
+    {
+        "month":  "2026-03",
+        "vendor_id":  "V-014",
+        "vendor_name":  "Synthetic Vendor V-014",
+        "total_spend":  "215645.50"
+    },
+    {
+        "month":  "2026-03",
+        "vendor_id":  "V-015",
+        "vendor_name":  "Synthetic Vendor V-015",
+        "total_spend":  "352338.00"
+    },
+    {
+        "month":  "2026-03",
+        "vendor_id":  "V-016",
+        "vendor_name":  "Synthetic Vendor V-016",
+        "total_spend":  "95235.00"
+    },
+    {
+        "month":  "2026-03",
+        "vendor_id":  "V-017",
+        "vendor_name":  "Synthetic Vendor V-017",
+        "total_spend":  "1086850.80"
+    },
+    {
+        "month":  "2026-03",
+        "vendor_id":  "V-020",
+        "vendor_name":  "Synthetic Vendor V-020",
+        "total_spend":  "403276.80"
+    },
+    {
+        "month":  "2026-03",
+        "vendor_id":  "V-023",
+        "vendor_name":  "Synthetic Vendor V-023",
+        "total_spend":  "391052.00"
+    },
+    {
+        "month":  "2026-03",
+        "vendor_id":  "V-024",
+        "vendor_name":  "Synthetic Vendor V-024",
+        "total_spend":  "79850.60"
+    },
+    {
+        "month":  "2026-03",
+        "vendor_id":  "V-025",
+        "vendor_name":  "Synthetic Vendor V-025",
+        "total_spend":  "3516.40"
+    },
+    {
+        "month":  "2026-03",
+        "vendor_id":  "V-026",
+        "vendor_name":  "Synthetic Vendor V-026",
+        "total_spend":  "421566.80"
+    },
+    {
+        "month":  "2026-03",
+        "vendor_id":  "V-029",
+        "vendor_name":  "Synthetic Vendor V-029",
+        "total_spend":  "231693.00"
+    },
+    {
+        "month":  "2026-04",
+        "vendor_id":  "V-001",
+        "vendor_name":  "Synthetic Vendor V-001",
+        "total_spend":  "2402845.80"
+    },
+    {
+        "month":  "2026-04",
+        "vendor_id":  "V-003",
+        "vendor_name":  "Synthetic Vendor V-003",
+        "total_spend":  "411454.20"
+    },
+    {
+        "month":  "2026-04",
+        "vendor_id":  "V-004",
+        "vendor_name":  "Synthetic Vendor V-004",
+        "total_spend":  "546304.60"
+    },
+    {
+        "month":  "2026-04",
+        "vendor_id":  "V-006",
+        "vendor_name":  "Synthetic Vendor V-006",
+        "total_spend":  "206842.20"
+    },
+    {
+        "month":  "2026-04",
+        "vendor_id":  "V-007",
+        "vendor_name":  "Synthetic Vendor V-007",
+        "total_spend":  "168397.80"
+    },
+    {
+        "month":  "2026-04",
+        "vendor_id":  "V-008",
+        "vendor_name":  "Synthetic Vendor V-008",
+        "total_spend":  "2122442.40"
+    },
+    {
+        "month":  "2026-04",
+        "vendor_id":  "V-013",
+        "vendor_name":  "Synthetic Vendor V-013",
+        "total_spend":  "1125720.00"
+    },
+    {
+        "month":  "2026-04",
+        "vendor_id":  "V-014",
+        "vendor_name":  "Synthetic Vendor V-014",
+        "total_spend":  "346536.40"
+    },
+    {
+        "month":  "2026-04",
+        "vendor_id":  "V-015",
+        "vendor_name":  "Synthetic Vendor V-015",
+        "total_spend":  "220763.90"
+    },
+    {
+        "month":  "2026-04",
+        "vendor_id":  "V-017",
+        "vendor_name":  "Synthetic Vendor V-017",
+        "total_spend":  "6136.00"
+    },
+    {
+        "month":  "2026-04",
+        "vendor_id":  "V-018",
+        "vendor_name":  "Synthetic Vendor V-018",
+        "total_spend":  "135369.60"
+    },
+    {
+        "month":  "2026-04",
+        "vendor_id":  "V-019",
+        "vendor_name":  "Synthetic Vendor V-019",
+        "total_spend":  "1371136.40"
+    },
+    {
+        "month":  "2026-04",
+        "vendor_id":  "V-022",
+        "vendor_name":  "Synthetic Vendor V-022",
+        "total_spend":  "529631.20"
+    },
+    {
+        "month":  "2026-04",
+        "vendor_id":  "V-023",
+        "vendor_name":  "Synthetic Vendor V-023",
+        "total_spend":  "66469.40"
+    },
+    {
+        "month":  "2026-04",
+        "vendor_id":  "V-024",
+        "vendor_name":  "Synthetic Vendor V-024",
+        "total_spend":  "358625.60"
+    },
+    {
+        "month":  "2026-04",
+        "vendor_id":  "V-025",
+        "vendor_name":  "Synthetic Vendor V-025",
+        "total_spend":  "482266.00"
+    },
+    {
+        "month":  "2026-04",
+        "vendor_id":  "V-027",
+        "vendor_name":  "Synthetic Vendor V-027",
+        "total_spend":  "1652684.40"
+    },
+    {
+        "month":  "2026-04",
+        "vendor_id":  "V-028",
+        "vendor_name":  "Synthetic Vendor V-028",
+        "total_spend":  "848915.60"
+    },
+    {
+        "month":  "2026-04",
+        "vendor_id":  "V-029",
+        "vendor_name":  "Synthetic Vendor V-029",
+        "total_spend":  "73006.60"
+    },
+    {
+        "month":  "2026-04",
+        "vendor_id":  "V-030",
+        "vendor_name":  "Synthetic Vendor V-030",
+        "total_spend":  "177153.40"
+    },
+    {
+        "month":  "2026-05",
+        "vendor_id":  "V-001",
+        "vendor_name":  "Synthetic Vendor V-001",
+        "total_spend":  "2222423.80"
+    },
+    {
+        "month":  "2026-05",
+        "vendor_id":  "V-002",
+        "vendor_name":  "Synthetic Vendor V-002",
+        "total_spend":  "310174.80"
+    },
+    {
+        "month":  "2026-05",
+        "vendor_id":  "V-004",
+        "vendor_name":  "Synthetic Vendor V-004",
+        "total_spend":  "366449.00"
+    },
+    {
+        "month":  "2026-05",
+        "vendor_id":  "V-005",
+        "vendor_name":  "Synthetic Vendor V-005",
+        "total_spend":  "85786.00"
+    },
+    {
+        "month":  "2026-05",
+        "vendor_id":  "V-006",
+        "vendor_name":  "Synthetic Vendor V-006",
+        "total_spend":  "337680.60"
+    },
+    {
+        "month":  "2026-05",
+        "vendor_id":  "V-008",
+        "vendor_name":  "Synthetic Vendor V-008",
+        "total_spend":  "357079.80"
+    },
+    {
+        "month":  "2026-05",
+        "vendor_id":  "V-009",
+        "vendor_name":  "Synthetic Vendor V-009",
+        "total_spend":  "1625756.80"
+    },
+    {
+        "month":  "2026-05",
+        "vendor_id":  "V-010",
+        "vendor_name":  "Synthetic Vendor V-010",
+        "total_spend":  "434098.40"
+    },
+    {
+        "month":  "2026-05",
+        "vendor_id":  "V-011",
+        "vendor_name":  "Synthetic Vendor V-011",
+        "total_spend":  "148066.40"
+    },
+    {
+        "month":  "2026-05",
+        "vendor_id":  "V-013",
+        "vendor_name":  "Synthetic Vendor V-013",
+        "total_spend":  "430877.00"
+    },
+    {
+        "month":  "2026-05",
+        "vendor_id":  "V-014",
+        "vendor_name":  "Synthetic Vendor V-014",
+        "total_spend":  "404236.70"
+    },
+    {
+        "month":  "2026-05",
+        "vendor_id":  "V-015",
+        "vendor_name":  "Synthetic Vendor V-015",
+        "total_spend":  "113276.80"
+    },
+    {
+        "month":  "2026-05",
+        "vendor_id":  "V-016",
+        "vendor_name":  "Synthetic Vendor V-016",
+        "total_spend":  "99713.60"
+    },
+    {
+        "month":  "2026-05",
+        "vendor_id":  "V-017",
+        "vendor_name":  "Synthetic Vendor V-017",
+        "total_spend":  "1366628.80"
+    },
+    {
+        "month":  "2026-05",
+        "vendor_id":  "V-020",
+        "vendor_name":  "Synthetic Vendor V-020",
+        "total_spend":  "2174598.40"
+    },
+    {
+        "month":  "2026-05",
+        "vendor_id":  "V-021",
+        "vendor_name":  "Synthetic Vendor V-021",
+        "total_spend":  "748202.60"
+    },
+    {
+        "month":  "2026-05",
+        "vendor_id":  "V-023",
+        "vendor_name":  "Synthetic Vendor V-023",
+        "total_spend":  "330282.00"
+    },
+    {
+        "month":  "2026-05",
+        "vendor_id":  "V-024",
+        "vendor_name":  "Synthetic Vendor V-024",
+        "total_spend":  "52946.60"
+    },
+    {
+        "month":  "2026-05",
+        "vendor_id":  "V-025",
+        "vendor_name":  "Synthetic Vendor V-025",
+        "total_spend":  "365387.00"
+    },
+    {
+        "month":  "2026-05",
+        "vendor_id":  "V-029",
+        "vendor_name":  "Synthetic Vendor V-029",
+        "total_spend":  "154709.80"
+    },
+    {
+        "month":  "2026-05",
+        "vendor_id":  "V-030",
+        "vendor_name":  "Synthetic Vendor V-030",
+        "total_spend":  "70410.60"
+    },
+    {
+        "month":  "2026-06",
+        "vendor_id":  "V-001",
+        "vendor_name":  "Synthetic Vendor V-001",
+        "total_spend":  "2306463.40"
+    },
+    {
+        "month":  "2026-06",
+        "vendor_id":  "V-003",
+        "vendor_name":  "Synthetic Vendor V-003",
+        "total_spend":  "507836.60"
+    },
+    {
+        "month":  "2026-06",
+        "vendor_id":  "V-004",
+        "vendor_name":  "Synthetic Vendor V-004",
+        "total_spend":  "282515.60"
+    },
+    {
+        "month":  "2026-06",
+        "vendor_id":  "V-005",
+        "vendor_name":  "Synthetic Vendor V-005",
+        "total_spend":  "213757.00"
+    },
+    {
+        "month":  "2026-06",
+        "vendor_id":  "V-006",
+        "vendor_name":  "Synthetic Vendor V-006",
+        "total_spend":  "120419.00"
+    },
+    {
+        "month":  "2026-06",
+        "vendor_id":  "V-007",
+        "vendor_name":  "Synthetic Vendor V-007",
+        "total_spend":  "254821.00"
+    },
+    {
+        "month":  "2026-06",
+        "vendor_id":  "V-008",
+        "vendor_name":  "Synthetic Vendor V-008",
+        "total_spend":  "2067147.60"
+    },
+    {
+        "month":  "2026-06",
+        "vendor_id":  "V-011",
+        "vendor_name":  "Synthetic Vendor V-011",
+        "total_spend":  "487564.20"
+    },
+    {
+        "month":  "2026-06",
+        "vendor_id":  "V-013",
+        "vendor_name":  "Synthetic Vendor V-013",
+        "total_spend":  "638155.80"
+    },
+    {
+        "month":  "2026-06",
+        "vendor_id":  "V-014",
+        "vendor_name":  "Synthetic Vendor V-014",
+        "total_spend":  "155988.00"
+    },
+    {
+        "month":  "2026-06",
+        "vendor_id":  "V-015",
+        "vendor_name":  "Synthetic Vendor V-015",
+        "total_spend":  "289039.80"
+    },
+    {
+        "month":  "2026-06",
+        "vendor_id":  "V-016",
+        "vendor_name":  "Synthetic Vendor V-016",
+        "total_spend":  "377395.20"
+    },
+    {
+        "month":  "2026-06",
+        "vendor_id":  "V-018",
+        "vendor_name":  "Synthetic Vendor V-018",
+        "total_spend":  "1120693.20"
+    },
+    {
+        "month":  "2026-06",
+        "vendor_id":  "V-019",
+        "vendor_name":  "Synthetic Vendor V-019",
+        "total_spend":  "698914.00"
+    },
+    {
+        "month":  "2026-06",
+        "vendor_id":  "V-021",
+        "vendor_name":  "Synthetic Vendor V-021",
+        "total_spend":  "1053150.00"
+    },
+    {
+        "month":  "2026-06",
+        "vendor_id":  "V-024",
+        "vendor_name":  "Synthetic Vendor V-024",
+        "total_spend":  "736449.80"
+    },
+    {
+        "month":  "2026-06",
+        "vendor_id":  "V-025",
+        "vendor_name":  "Synthetic Vendor V-025",
+        "total_spend":  "286563.00"
+    },
+    {
+        "month":  "2026-06",
+        "vendor_id":  "V-026",
+        "vendor_name":  "Synthetic Vendor V-026",
+        "total_spend":  "114778.60"
+    },
+    {
+        "month":  "2026-06",
+        "vendor_id":  "V-029",
+        "vendor_name":  "Synthetic Vendor V-029",
+        "total_spend":  "62705.20"
+    },
+    {
+        "month":  "2026-06",
+        "vendor_id":  "V-030",
+        "vendor_name":  "Synthetic Vendor V-030",
+        "total_spend":  "187454.80"
+    },
+    {
+        "month":  "2026-07",
+        "vendor_id":  "V-001",
+        "vendor_name":  "Synthetic Vendor V-001",
+        "total_spend":  "1651303.80"
+    },
+    {
+        "month":  "2026-07",
+        "vendor_id":  "V-003",
+        "vendor_name":  "Synthetic Vendor V-003",
+        "total_spend":  "949534.20"
+    },
+    {
+        "month":  "2026-07",
+        "vendor_id":  "V-004",
+        "vendor_name":  "Synthetic Vendor V-004",
+        "total_spend":  "258561.60"
+    },
+    {
+        "month":  "2026-07",
+        "vendor_id":  "V-005",
+        "vendor_name":  "Synthetic Vendor V-005",
+        "total_spend":  "168622.00"
+    },
+    {
+        "month":  "2026-07",
+        "vendor_id":  "V-006",
+        "vendor_name":  "Synthetic Vendor V-006",
+        "total_spend":  "325845.20"
+    },
+    {
+        "month":  "2026-07",
+        "vendor_id":  "V-007",
+        "vendor_name":  "Synthetic Vendor V-007",
+        "total_spend":  "20933.20"
+    },
+    {
+        "month":  "2026-07",
+        "vendor_id":  "V-008",
+        "vendor_name":  "Synthetic Vendor V-008",
+        "total_spend":  "1949006.00"
+    },
+    {
+        "month":  "2026-07",
+        "vendor_id":  "V-010",
+        "vendor_name":  "Synthetic Vendor V-010",
+        "total_spend":  "521748.80"
+    },
+    {
+        "month":  "2026-07",
+        "vendor_id":  "V-012",
+        "vendor_name":  "Synthetic Vendor V-012",
+        "total_spend":  "518586.40"
+    },
+    {
+        "month":  "2026-07",
+        "vendor_id":  "V-014",
+        "vendor_name":  "Synthetic Vendor V-014",
+        "total_spend":  "331495.50"
+    },
+    {
+        "month":  "2026-07",
+        "vendor_id":  "V-016",
+        "vendor_name":  "Synthetic Vendor V-016",
+        "total_spend":  "429794.40"
+    },
+    {
+        "month":  "2026-07",
+        "vendor_id":  "V-017",
+        "vendor_name":  "Synthetic Vendor V-017",
+        "total_spend":  "289088.20"
+    },
+    {
+        "month":  "2026-07",
+        "vendor_id":  "V-018",
+        "vendor_name":  "Synthetic Vendor V-018",
+        "total_spend":  "1182702.20"
+    },
+    {
+        "month":  "2026-07",
+        "vendor_id":  "V-020",
+        "vendor_name":  "Synthetic Vendor V-020",
+        "total_spend":  "704696.00"
+    },
+    {
+        "month":  "2026-07",
+        "vendor_id":  "V-022",
+        "vendor_name":  "Synthetic Vendor V-022",
+        "total_spend":  "262833.20"
+    },
+    {
+        "month":  "2026-07",
+        "vendor_id":  "V-024",
+        "vendor_name":  "Synthetic Vendor V-024",
+        "total_spend":  "857423.40"
+    },
+    {
+        "month":  "2026-07",
+        "vendor_id":  "V-025",
+        "vendor_name":  "Synthetic Vendor V-025",
+        "total_spend":  "225568.80"
+    },
+    {
+        "month":  "2026-07",
+        "vendor_id":  "V-026",
+        "vendor_name":  "Synthetic Vendor V-026",
+        "total_spend":  "76641.00"
+    },
+    {
+        "month":  "2026-07",
+        "vendor_id":  "V-027",
+        "vendor_name":  "Synthetic Vendor V-027",
+        "total_spend":  "2311856.00"
+    },
+    {
+        "month":  "2026-07",
+        "vendor_id":  "V-029",
+        "vendor_name":  "Synthetic Vendor V-029",
+        "total_spend":  "101491.80"
+    },
+    {
+        "month":  "2026-07",
+        "vendor_id":  "V-030",
+        "vendor_name":  "Synthetic Vendor V-030",
+        "total_spend":  "129693.80"
+    },
+    {
+        "month":  "2026-08",
+        "vendor_id":  "V-001",
+        "vendor_name":  "Synthetic Vendor V-001",
+        "total_spend":  "2622927.60"
+    },
+    {
+        "month":  "2026-08",
+        "vendor_id":  "V-005",
+        "vendor_name":  "Synthetic Vendor V-005",
+        "total_spend":  "468471.80"
+    },
+    {
+        "month":  "2026-08",
+        "vendor_id":  "V-006",
+        "vendor_name":  "Synthetic Vendor V-006",
+        "total_spend":  "312570.20"
+    },
+    {
+        "month":  "2026-08",
+        "vendor_id":  "V-007",
+        "vendor_name":  "Synthetic Vendor V-007",
+        "total_spend":  "37146.40"
+    },
+    {
+        "month":  "2026-08",
+        "vendor_id":  "V-009",
+        "vendor_name":  "Synthetic Vendor V-009",
+        "total_spend":  "2095479.40"
+    },
+    {
+        "month":  "2026-08",
+        "vendor_id":  "V-012",
+        "vendor_name":  "Synthetic Vendor V-012",
+        "total_spend":  "600159.80"
+    },
+    {
+        "month":  "2026-08",
+        "vendor_id":  "V-013",
+        "vendor_name":  "Synthetic Vendor V-013",
+        "total_spend":  "449013.60"
+    },
+    {
+        "month":  "2026-08",
+        "vendor_id":  "V-014",
+        "vendor_name":  "Synthetic Vendor V-014",
+        "total_spend":  "17787.00"
+    },
+    {
+        "month":  "2026-08",
+        "vendor_id":  "V-015",
+        "vendor_name":  "Synthetic Vendor V-015",
+        "total_spend":  "582990.80"
+    },
+    {
+        "month":  "2026-08",
+        "vendor_id":  "V-016",
+        "vendor_name":  "Synthetic Vendor V-016",
+        "total_spend":  "318808.00"
+    },
+    {
+        "month":  "2026-08",
+        "vendor_id":  "V-018",
+        "vendor_name":  "Synthetic Vendor V-018",
+        "total_spend":  "1295911.40"
+    },
+    {
+        "month":  "2026-08",
+        "vendor_id":  "V-021",
+        "vendor_name":  "Synthetic Vendor V-021",
+        "total_spend":  "493523.20"
+    },
+    {
+        "month":  "2026-08",
+        "vendor_id":  "V-022",
+        "vendor_name":  "Synthetic Vendor V-022",
+        "total_spend":  "896446.00"
+    },
+    {
+        "month":  "2026-08",
+        "vendor_id":  "V-023",
+        "vendor_name":  "Synthetic Vendor V-023",
+        "total_spend":  "184693.60"
+    },
+    {
+        "month":  "2026-08",
+        "vendor_id":  "V-024",
+        "vendor_name":  "Synthetic Vendor V-024",
+        "total_spend":  "235197.60"
+    },
+    {
+        "month":  "2026-08",
+        "vendor_id":  "V-026",
+        "vendor_name":  "Synthetic Vendor V-026",
+        "total_spend":  "380514.60"
+    },
+    {
+        "month":  "2026-08",
+        "vendor_id":  "V-029",
+        "vendor_name":  "Synthetic Vendor V-029",
+        "total_spend":  "203915.80"
+    },
+    {
+        "month":  "2026-08",
+        "vendor_id":  "V-030",
+        "vendor_name":  "Synthetic Vendor V-030",
+        "total_spend":  "29228.60"
+    },
+    {
+        "month":  "2026-09",
+        "vendor_id":  "V-002",
+        "vendor_name":  "Synthetic Vendor V-002",
+        "total_spend":  "366036.00"
+    },
+    {
+        "month":  "2026-09",
+        "vendor_id":  "V-003",
+        "vendor_name":  "Synthetic Vendor V-003",
+        "total_spend":  "2448264.00"
+    },
+    {
+        "month":  "2026-09",
+        "vendor_id":  "V-004",
+        "vendor_name":  "Synthetic Vendor V-004",
+        "total_spend":  "511813.20"
+    },
+    {
+        "month":  "2026-09",
+        "vendor_id":  "V-006",
+        "vendor_name":  "Synthetic Vendor V-006",
+        "total_spend":  "375240.00"
+    },
+    {
+        "month":  "2026-09",
+        "vendor_id":  "V-008",
+        "vendor_name":  "Synthetic Vendor V-008",
+        "total_spend":  "82635.40"
+    },
+    {
+        "month":  "2026-09",
+        "vendor_id":  "V-009",
+        "vendor_name":  "Synthetic Vendor V-009",
+        "total_spend":  "2125557.60"
+    },
+    {
+        "month":  "2026-09",
+        "vendor_id":  "V-013",
+        "vendor_name":  "Synthetic Vendor V-013",
+        "total_spend":  "1125720.00"
+    },
+    {
+        "month":  "2026-09",
+        "vendor_id":  "V-014",
+        "vendor_name":  "Synthetic Vendor V-014",
+        "total_spend":  "546918.40"
+    },
+    {
+        "month":  "2026-09",
+        "vendor_id":  "V-015",
+        "vendor_name":  "Synthetic Vendor V-015",
+        "total_spend":  "125601.00"
+    },
+    {
+        "month":  "2026-09",
+        "vendor_id":  "V-016",
+        "vendor_name":  "Synthetic Vendor V-016",
+        "total_spend":  "29747.20"
+    },
+    {
+        "month":  "2026-09",
+        "vendor_id":  "V-017",
+        "vendor_name":  "Synthetic Vendor V-017",
+        "total_spend":  "402002.40"
+    },
+    {
+        "month":  "2026-09",
+        "vendor_id":  "V-018",
+        "vendor_name":  "Synthetic Vendor V-018",
+        "total_spend":  "909390.60"
+    },
+    {
+        "month":  "2026-09",
+        "vendor_id":  "V-022",
+        "vendor_name":  "Synthetic Vendor V-022",
+        "total_spend":  "442771.40"
+    },
+    {
+        "month":  "2026-09",
+        "vendor_id":  "V-023",
+        "vendor_name":  "Synthetic Vendor V-023",
+        "total_spend":  "1092833.40"
+    },
+    {
+        "month":  "2026-09",
+        "vendor_id":  "V-024",
+        "vendor_name":  "Synthetic Vendor V-024",
+        "total_spend":  "173353.80"
+    },
+    {
+        "month":  "2026-09",
+        "vendor_id":  "V-025",
+        "vendor_name":  "Synthetic Vendor V-025",
+        "total_spend":  "435844.80"
+    },
+    {
+        "month":  "2026-09",
+        "vendor_id":  "V-029",
+        "vendor_name":  "Synthetic Vendor V-029",
+        "total_spend":  "250160.00"
+    }
+]

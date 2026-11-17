@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LedgerForge</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1b1f24; --muted:#5b6672; --line:#dde1e6; --brand:#1f5fbf; --ok:#14804a; --bad:#b3261e; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14181d; --card:#1d232a; --ink:#e8ecf0; --muted:#9aa5b1; --line:#2c343d; --brand:#6aa3f5; --ok:#4cc38a; --bad:#f2807a; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:14px 16px; border-bottom:1px solid var(--line); background:var(--card); display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  header b { font-size:18px; }
+  main { max-width:760px; margin:0 auto; padding:16px; display:grid; gap:16px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  h2 { margin:0 0 10px; font-size:17px; }
+  label { display:block; font-size:14px; color:var(--muted); margin:10px 0 4px; }
+  input, select, button { font:inherit; padding:10px 12px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--ink); width:100%; }
+  button { background:var(--brand); color:#fff; border:0; cursor:pointer; margin-top:12px; font-weight:600; }
+  button.secondary { background:transparent; color:var(--brand); border:1px solid var(--brand); }
+  button:disabled { opacity:.5; cursor:wait; }
+  .bar { height:14px; background:var(--line); border-radius:8px; overflow:hidden; margin:10px 0 4px; }
+  .bar > i { display:block; height:100%; width:0; background:var(--brand); transition:width .3s; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td, th { padding:6px 4px; border-bottom:1px solid var(--line); text-align:left; }
+  td.n, th.n { text-align:right; font-variant-numeric: tabular-nums; }
+  .ok { color:var(--ok); font-weight:600; } .bad { color:var(--bad); font-weight:600; } .muted { color:var(--muted); font-size:14px; }
+  .scroll { overflow-x:auto; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header><b>LedgerForge</b><span id="who" class="muted"></span><button id="logout" class="secondary" style="width:auto;margin:0;padding:6px 12px" hidden>Log out</button></header>
+<main>
+  <section id="login">
+    <h2>Log in</h2>
+    <label for="email">E-mail</label><input id="email" type="email" autocomplete="username" placeholder="hr@ledgerforge.local">
+    <label for="password">Password</label><input id="password" type="password" autocomplete="current-password">
+    <button id="loginBtn">Log in</button>
+    <p id="loginMsg" class="bad"></p>
+  </section>
+
+  <section id="payrollCard" hidden>
+    <h2>1. Run the 18-month payroll</h2>
+    <p class="muted">Starts a background job that calculates every month with the payroll engine and compares it with the official totals.</p>
+    <button id="runBtn">Run payroll</button>
+    <div class="bar"><i id="barFill"></i></div>
+    <div id="jobMsg" class="muted"></div>
+    <div class="scroll"><table id="runsTable" hidden><thead><tr><th>Run</th><th class="n">Employees</th><th class="n">Net pay</th><th>Matches official</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section id="payslipCard" hidden>
+    <h2>2. View a payslip</h2>
+    <label for="runSel">Month</label><select id="runSel"></select>
+    <label for="empId">Employee id</label><input id="empId" value="EMP-0002">
+    <button id="slipBtn">Show payslip</button>
+    <button id="pdfBtn" class="secondary">Open PDF</button>
+    <div id="slip" style="margin-top:12px"></div>
+  </section>
+</main>
+<script>
+const API = "/api/v1";
+const $ = id => document.getElementById(id);
+let token = sessionStorage.getItem("lf_token");
+let me = sessionStorage.getItem("lf_email") || "";
+
+async function api(path, opts = {}) {
+  const r = await fetch(API + path, { ...opts, headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}), ...(opts.headers || {}) } });
+  if (r.status === 401 && path !== "/auth/login") { logout(); throw new Error("Session expired, please log in again"); }
+  return r;
+}
+const money = s => Number(s).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function show() {
+  const on = !!token;
+  $("login").hidden = on; $("payrollCard").hidden = !on; $("payslipCard").hidden = !on; $("logout").hidden = !on;
+  $("who").textContent = on ? me : "";
+  if (on) loadRuns();
+}
+function logout() { token = null; sessionStorage.clear(); show(); }
+$("logout").onclick = logout;
+
+$("loginBtn").onclick = async () => {
+  $("loginMsg").textContent = "";
+  try {
+    const r = await api("/auth/login", { method: "POST", body: JSON.stringify({ email: $("email").value, password: $("password").value }) });
+    if (!r.ok) { $("loginMsg").textContent = (await r.json()).detail || "Login failed"; return; }
+    token = (await r.json()).access_token; me = $("email").value;
+    sessionStorage.setItem("lf_token", token); sessionStorage.setItem("lf_email", me); $("password").value = "";
+    show();
+  } catch (e) { $("loginMsg").textContent = e.message; }
+};
+
+async function loadRuns() {
+  const r = await api("/payroll/runs?page_size=100");
+  if (!r.ok) { $("runSel").innerHTML = ""; return; }
+  const runs = await r.json();
+  $("runSel").innerHTML = runs.map(x => `<option value="${esc(x.run_id)}">${esc(x.run_id)}</option>`).join("");
+}
+
+$("runBtn").onclick = async () => {
+  $("runBtn").disabled = true; $("barFill").style.width = "0"; $("runsTable").hidden = true; $("jobMsg").textContent = "Starting...";
+  try {
+    const r = await api("/payroll/bulk-runs", { method: "POST", body: "{}" });
+    const body = await r.json();
+    if (!r.ok) { $("jobMsg").innerHTML = `<span class="bad">${esc(body.detail)}</span>`; return; }
+    await poll(body.job_id);
+  } catch (e) { $("jobMsg").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+  finally { $("runBtn").disabled = false; }
+};
+
+async function poll(jobId) {
+  for (;;) {
+    const j = await (await api("/jobs/" + jobId)).json();
+    $("barFill").style.width = j.progress.percent + "%";
+    $("jobMsg").textContent = `${j.status}: ${j.progress.done} of ${j.progress.total} months`;
+    if (j.status === "SUCCEEDED") {
+      $("jobMsg").innerHTML = `<span class="${j.result.all_match_official ? "ok" : "bad"}">Done. ${j.result.employee_months} employee-months. ${j.result.all_match_official ? "Every month matches the official totals." : "Some months differ from the official totals."}</span>`;
+      $("runsTable").hidden = false;
+      $("runsTable").querySelector("tbody").innerHTML = j.result.runs.map(r =>
+        `<tr><td>${esc(r.run_id)}</td><td class="n">${r.employees}</td><td class="n">${money(r.net_pay)}</td><td class="${r.matches_official ? "ok" : "bad"}">${r.matches_official ? "yes" : "NO"}</td></tr>`).join("");
+      return;
+    }
+    if (j.status === "FAILED") { $("jobMsg").innerHTML = `<span class="bad">Failed: ${esc(j.error)}</span>`; return; }
+    await new Promise(res => setTimeout(res, 1000));
+  }
+}
+
+const line = l => `<tr><td>${esc(l.label ?? l.name ?? "")}</td><td class="n">${esc(l.amount_display ?? l.amount ?? "")}</td></tr>`;
+$("slipBtn").onclick = async () => {
+  $("slip").innerHTML = "Loading...";
+  const r = await api(`/payslips/${encodeURIComponent($("empId").value.trim())}/${encodeURIComponent($("runSel").value)}`);
+  const p = await r.json();
+  if (!r.ok) { $("slip").innerHTML = `<span class="bad">${esc(p.detail || "Not found")}</span>`; return; }
+  $("slip").innerHTML = `<h3 style="margin:0">${esc(p.employee.name)} <span class="muted">${esc(p.period_label)}</span></h3>
+    <div class="scroll"><table><tr><th colspan="2">Earnings</th></tr>${p.earnings.map(line).join("")}
+    <tr><th>Gross pay</th><th class="n">${esc(p.gross_pay_display)}</th></tr>
+    <tr><th colspan="2">Deductions</th></tr>${p.deductions.map(line).join("")}
+    <tr><th>Total deductions</th><th class="n">${esc(p.total_deductions_display)}</th></tr>
+    <tr><th>Net pay</th><th class="n ok">${esc(p.net_pay_display)}</th></tr></table></div>`;
+};
+$("pdfBtn").onclick = async () => {
+  const r = await api(`/payslips/${encodeURIComponent($("empId").value.trim())}/${encodeURIComponent($("runSel").value)}/pdf`);
+  if (!r.ok) { $("slip").innerHTML = `<span class="bad">Could not load the PDF</span>`; return; }
+  window.open(URL.createObjectURL(await r.blob()), "_blank");
+};
+show();
+</script>
+</body>
+</html>

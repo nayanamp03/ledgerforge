@@ -1,0 +1,3 @@
+/api/v1/reports/trial-balance                          first   17.8 ms (MISS)   next 20: median   5.8 ms (HIT)
+/api/v1/reports/profit-and-loss?from_date=2025-04-01   first    8.6 ms (MISS)   next 20: median   5.0 ms (HIT)
+/api/v1/reports/balance-sheet                          first   12.4 ms (HIT)   next 20: median   8.5 ms (HIT)

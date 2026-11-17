@@ -1,0 +1,32 @@
+== 1. Export the data ==
+chart_of_accounts         47 rows
+journal_entries         2524 rows
+journal_lines           6784 rows
+clients                   28 rows
+invoices                 743 rows
+invoice_items           1542 rows
+invoice_payments         709 rows
+employees                745 rows
+payroll_runs              18 rows
+payroll_items           7340 rows
+Saved to /home/claude/work/final_export
+
+== 2. The official checks on the exported data ==
+PASS  Every journal entry balances  -  debits-credits=0.0, unbalanced entries=0
+PASS  Payroll equals ledger, every month  -  largest monthly difference=0.00
+PASS  Receivables equal open invoices  -  ledger 1100=139,394,278.00, open (sent/overdue/part-paid) invoices=139,394,278.00
+PASS  Payroll employees exist  -  payroll rows with unknown employee=0
+PASS  Nobody is paid after leaving  -  payroll rows after exit_date=0
+
+5/5 checks passed
+
+== 3. Payroll comparison: exported payroll rows vs the official answer key ==
+Rows expected 7340, rows found in your file 7340
+Exact matches (within 1 paisa): 7340/7340 = 100.00%
+
+== 4. Payroll rows served by the live export endpoint vs the official answer key ==
+downloaded 7340 payroll rows from http://127.0.0.1:8765
+Rows expected 7340, rows found in your file 7340
+Exact matches (within 1 paisa): 7340/7340 = 100.00%
+
+FINAL AUDIT: ALL PASSED

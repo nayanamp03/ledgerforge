@@ -1,0 +1,1591 @@
+{
+ "GET /health": {
+  "curl": "curl -X GET \"$BASE/health\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "status": "ok",
+   "database": "ok",
+   "service": "ledgerforge",
+   "version": "1.0.0-rc1",
+   "environment": "local"
+  }
+ },
+ "GET /api/v1/health": {
+  "curl": "curl -X GET \"$BASE/api/v1/health\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "status": "ok",
+   "database": "ok",
+   "service": "ledgerforge",
+   "version": "1.0.0-rc1",
+   "environment": "local"
+  }
+ },
+ "GET /api/v1/departments": {
+  "curl": "curl -X GET \"$BASE/api/v1/departments?page_size=2\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": [
+   {
+    "department_id": "D00",
+    "department_name": "Executive Office",
+    "cost_center": "CC-000",
+    "description": "Leadership & strategy"
+   },
+   {
+    "department_id": "D01",
+    "department_name": "Engineering",
+    "cost_center": "CC-100",
+    "description": "Product engineering, QA and DevOps"
+   }
+  ]
+ },
+ "GET /api/v1/departments/{department_id}": {
+  "curl": "curl -X GET \"$BASE/api/v1/departments/D08\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "department_id": "D08",
+   "department_name": "Finance & Accounts",
+   "cost_center": "CC-800",
+   "description": "Accounting, controls and reporting"
+  }
+ },
+ "GET /api/v1/departments/{department_id}/members": {
+  "curl": "curl -X GET \"$BASE/api/v1/departments/D08/members?on=2025-09-30\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": [
+   {
+    "employee_id": "EMP-0002",
+    "full_name": "Jatin Jayaraman",
+    "role_id": "R047",
+    "assigned_from": "2023-07-18",
+    "assigned_to": null
+   },
+   {
+    "employee_id": "EMP-0092",
+    "full_name": "Keerthi Karthikeyan",
+    "role_id": "R045",
+    "assigned_from": "2025-03-17",
+    "assigned_to": "2026-04-20"
+   }
+  ]
+ },
+ "GET /api/v1/employees": {
+  "curl": "curl -X GET \"$BASE/api/v1/employees?q=sharma&page_size=2\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "items": [
+    {
+     "employee_id": "EMP-0015",
+     "full_name": "Jatin Sharma",
+     "work_email": "jatin.sharma@znova-demo.example",
+     "department_id": "D01",
+     "role_id": "R005",
+     "manager_id": "EMP-0161",
+     "employment_status": "Active",
+     "work_location": "Coimbatore",
+     "hire_date": "2013-01-28",
+     "exit_date": null
+    },
+    {
+     "employee_id": "EMP-0096",
+     "full_name": "Kalpana Sharma",
+     "work_email": "kalpana.sharma@znova-demo.example",
+     "department_id": "D09",
+     "role_id": "R050",
+     "manager_id": "EMP-0328",
+     "employment_status": "Active",
+     "work_location": "Bengaluru",
+     "hire_date": "2018-01-18",
+     "exit_date": null
+    }
+   ],
+   "total": 4,
+   "page": 1,
+   "page_size": 2,
+   "pages": 2
+  }
+ },
+ "POST /api/v1/employees": {
+  "curl": "curl -X POST \"$BASE/api/v1/employees\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" -d '{\"first_name\": \"Asha\", \"last_name\": \"Nair\", \"work_email\": \"asha.nair@znova-demo.example\", \"hire_date\": \"2026-11-02\", \"department_id\": \"D08\", \"role_id\": \"R047\", \"manager_id\": \"EMP-0002\", \"employment_type\": \"Permanent\", \"work_location\": \"Chennai\", \"work_mode\": \"Hybrid\"}'",
+  "request": {
+   "first_name": "Asha",
+   "last_name": "Nair",
+   "work_email": "asha.nair@znova-demo.example",
+   "hire_date": "2026-11-02",
+   "department_id": "D08",
+   "role_id": "R047",
+   "manager_id": "EMP-0002",
+   "employment_type": "Permanent",
+   "work_location": "Chennai",
+   "work_mode": "Hybrid"
+  }
+ },
+ "GET /api/v1/employees/{employee_id}": {
+  "curl": "curl -X GET \"$BASE/api/v1/employees/EMP-0002\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "employee_id": "EMP-0002",
+   "full_name": "Jatin Jayaraman",
+   "work_email": "jatin.jayaraman@znova-demo.example",
+   "department_id": "D08",
+   "role_id": "R047",
+   "manager_id": "EMP-0361",
+   "employment_status": "Active",
+   "work_location": "Pune",
+   "hire_date": "2012-01-31",
+   "exit_date": null,
+   "first_name": "Jatin",
+   "last_name": "Jayaraman",
+   "gender": "Male",
+   "employment_type": "Permanent",
+   "work_mode": "Remote",
+   "highest_education": "B.E. Computer Science",
+   "pf_applicable": "Y",
+   "esi_applicable": "N",
+   "notice_period_days": 90,
+   "resignation_date": null,
+   "exit_type": null,
+   "exit_reason": null
+  }
+ },
+ "PATCH /api/v1/employees/{employee_id}": {
+  "curl": "curl -X PATCH \"$BASE/api/v1/employees/EMP-0002\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" -d '{\"work_location\": \"Pune\", \"work_mode\": \"Remote\"}'",
+  "request": {
+   "work_location": "Pune",
+   "work_mode": "Remote"
+  }
+ },
+ "DELETE /api/v1/employees/{employee_id}": {
+  "curl": "curl -X DELETE \"$BASE/api/v1/employees/EMP-0002?exit_date=2026-11-30\" -H \"Authorization: Bearer $TOKEN\""
+ },
+ "GET /api/v1/employees/{employee_id}/team": {
+  "curl": "curl -X GET \"$BASE/api/v1/employees/EMP-0002/team\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "manager_id": "EMP-0002",
+   "include_exited": false,
+   "team_size": 1,
+   "members": [
+    {
+     "employee_id": "EMP-0245",
+     "full_name": "Rahul Malhotra",
+     "work_email": "rahul.malhotra@znova-demo.example",
+     "department_id": "D08",
+     "role_id": "R044",
+     "manager_id": "EMP-0002",
+     "employment_status": "Active",
+     "work_location": "Hyderabad",
+     "hire_date": "2021-08-09",
+     "exit_date": null
+    }
+   ]
+  }
+ },
+ "GET /api/v1/employees/{employee_id}/salary": {
+  "curl": "curl -X GET \"$BASE/api/v1/employees/EMP-0002/salary?on=2025-09-30\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "employee_id": "EMP-0002",
+   "on": "2025-09-30",
+   "revision_id": "SR-00008",
+   "effective_from": "2025-04-01",
+   "effective_to": "2026-03-31",
+   "monthly_gross": "144460.00",
+   "components": [
+    {
+     "component_id": "BASIC",
+     "component_name": "Basic Salary",
+     "component_type": "EARNING",
+     "monthly_amount": "57784.00"
+    },
+    {
+     "component_id": "HRA",
+     "component_name": "House Rent Allowance",
+     "component_type": "EARNING",
+     "monthly_amount": "28892.00"
+    }
+   ]
+  }
+ },
+ "GET /api/v1/employees/{employee_id}/salary/revisions": {
+  "curl": "curl -X GET \"$BASE/api/v1/employees/EMP-0002/salary/revisions\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": [
+   {
+    "revision_id": "SR-00002",
+    "employee_id": "EMP-0002",
+    "effective_from": "2012-01-31",
+    "revision_reason": "Joining",
+    "previous_annual_fixed": null,
+    "new_annual_fixed": "1312440.00",
+    "pct_change": null,
+    "role_id_after": "R007",
+    "approved_by": null,
+    "large_raise": false
+   },
+   {
+    "revision_id": "SR-00003",
+    "employee_id": "EMP-0002",
+    "effective_from": "2020-04-01",
+    "revision_reason": "Annual Increment",
+    "previous_annual_fixed": "1312440.00",
+    "new_annual_fixed": "1355748.00",
+    "pct_change": "3.3",
+    "role_id_after": "R007",
+    "approved_by": "U-0443",
+    "large_raise": false
+   }
+  ]
+ },
+ "POST /api/v1/employees/{employee_id}/salary/revisions": {
+  "curl": "curl -X POST \"$BASE/api/v1/employees/EMP-0002/salary/revisions\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" -d '{\"effective_from\": \"2026-04-01\", \"new_annual_fixed\": \"1800000\", \"reason\": \"Annual appraisal\"}'",
+  "request": {
+   "effective_from": "2026-04-01",
+   "new_annual_fixed": "1800000",
+   "reason": "Annual appraisal"
+  }
+ },
+ "GET /api/v1/employees/{employee_id}/attendance": {
+  "curl": "curl -X GET \"$BASE/api/v1/employees/EMP-0002/attendance?month=2025-09\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": [
+   {
+    "attendance_id": "ATT-0000105",
+    "employee_id": "EMP-0002",
+    "attendance_date": "2025-09-01",
+    "weekday": "Mon",
+    "status": "WFH",
+    "leave_type_code": null,
+    "check_in": "09:00",
+    "check_out": "19:00",
+    "hours_worked": "9.00",
+    "overtime_hours": "0.0",
+    "late_flag": "N",
+    "source": "Web Check-in",
+    "data_quality_flag": null
+   },
+   {
+    "attendance_id": "ATT-0000106",
+    "employee_id": "EMP-0002",
+    "attendance_date": "2025-09-02",
+    "weekday": "Tue",
+    "status": "WFH",
+    "leave_type_code": null,
+    "check_in": "08:40",
+    "check_out": "19:40",
+    "hours_worked": "10.00",
+    "overtime_hours": "0.0",
+    "late_flag": "N",
+    "source": "Web Check-in",
+    "data_quality_flag": null
+   }
+  ]
+ },
+ "GET /api/v1/employees/{employee_id}/attendance/summary": {
+  "curl": "curl -X GET \"$BASE/api/v1/employees/EMP-0002/attendance/summary?month=2025-09\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "employee_id": "EMP-0002",
+   "month": "2025-09",
+   "working_days": 22,
+   "days_recorded": 22,
+   "present_days": "17",
+   "wfh_days": "16",
+   "paid_leave_days": "4",
+   "lop_days": "1",
+   "half_days": 0,
+   "late_days": 1,
+   "overtime_hours": "0",
+   "missing_checkout_days": 0
+  }
+ },
+ "POST /api/v1/leave-requests": {
+  "curl": "curl -X POST \"$BASE/api/v1/leave-requests\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" -d '{\"employee_id\": \"EMP-0004\", \"leave_type_code\": \"CL\", \"start_date\": \"2026-12-21\", \"end_date\": \"2026-12-22\", \"reason\": \"Family function\"}'",
+  "request": {
+   "employee_id": "EMP-0004",
+   "leave_type_code": "CL",
+   "start_date": "2026-12-21",
+   "end_date": "2026-12-22",
+   "reason": "Family function"
+  }
+ },
+ "GET /api/v1/leave-requests": {
+  "curl": "curl -X GET \"$BASE/api/v1/leave-requests?status=Pending&page_size=2\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "items": [
+    {
+     "leave_request_id": "LR-001480",
+     "employee_id": "EMP-0355",
+     "leave_type_code": "EL",
+     "start_date": "2026-09-30",
+     "end_date": "2026-09-30",
+     "days": "1.0",
+     "reason": "Home repairs",
+     "status": "Pending",
+     "applied_on": "2026-09-25",
+     "approver_id": "EMP-0124",
+     "decided_on": null
+    },
+    {
+     "leave_request_id": "LR-003441",
+     "employee_id": "EMP-0743",
+     "leave_type_code": "SL",
+     "start_date": "2026-09-30",
+     "end_date": "2026-09-30",
+     "days": "1.0",
+     "reason": "Festival with family",
+     "status": "Pending",
+     "applied_on": "2026-09-28",
+     "approver_id": "EMP-0088",
+     "decided_on": null
+    }
+   ],
+   "total": 34,
+   "page": 1,
+   "page_size": 2,
+   "pages": 17
+  }
+ },
+ "GET /api/v1/leave-requests/{leave_request_id}": {
+  "curl": "curl -X GET \"$BASE/api/v1/leave-requests/LR-000001\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "leave_request_id": "LR-000001",
+   "employee_id": "EMP-0002",
+   "leave_type_code": "CL",
+   "start_date": "2025-06-20",
+   "end_date": "2025-06-20",
+   "days": "1.0",
+   "reason": "Not feeling well",
+   "status": "Approved",
+   "applied_on": "2025-06-18",
+   "approver_id": "EMP-0361",
+   "decided_on": "2025-06-21"
+  }
+ },
+ "POST /api/v1/leave-requests/{leave_request_id}/approve": {
+  "curl": "curl -X POST \"$BASE/api/v1/leave-requests/LR-000001/approve\" -H \"Authorization: Bearer $TOKEN\""
+ },
+ "POST /api/v1/leave-requests/{leave_request_id}/reject": {
+  "curl": "curl -X POST \"$BASE/api/v1/leave-requests/LR-000001/reject\" -H \"Authorization: Bearer $TOKEN\""
+ },
+ "GET /api/v1/employees/{employee_id}/leave-balance": {
+  "curl": "curl -X GET \"$BASE/api/v1/employees/EMP-0002/leave-balance\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "employee_id": "EMP-0002",
+   "as_of_date": "2026-09-30",
+   "financial_year": "FY2026-27",
+   "cl_entitlement": "12.0",
+   "cl_used": "0.0",
+   "cl_balance": "12.0",
+   "sl_entitlement": "12.0",
+   "sl_used": "0.0",
+   "sl_balance": "12.0",
+   "el_used_fy": "1.0",
+   "el_balance": "30.0",
+   "pending_days": "0.0"
+  }
+ },
+ "GET /api/v1/payroll/runs": {
+  "curl": "curl -X GET \"$BASE/api/v1/payroll/runs?page_size=2\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": [
+   {
+    "run_id": "PR-2025-04",
+    "period_start": "2025-04-01",
+    "period_end": "2025-04-30",
+    "pay_date": "2025-05-01",
+    "status": "PAID",
+    "employees_paid": 386
+   },
+   {
+    "run_id": "PR-2025-05",
+    "period_start": "2025-05-01",
+    "period_end": "2025-05-31",
+    "pay_date": "2025-06-02",
+    "status": "PAID",
+    "employees_paid": 386
+   }
+  ]
+ },
+ "GET /api/v1/payroll/runs/{run_id}/summary": {
+  "curl": "curl -X GET \"$BASE/api/v1/payroll/runs/PR-2025-04/summary\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "run_id": "PR-2025-04",
+   "employees": 386,
+   "official_employees": 386,
+   "gross_pay": "52740110.43",
+   "official_gross_pay": "52740110.43",
+   "total_deductions": "6704999.27",
+   "official_total_deductions": "6704999.27",
+   "net_pay": "46035111.16",
+   "official_net_pay": "46035111.16",
+   "employer_cost": "53363392.08",
+   "official_employer_cost": "53363392.08",
+   "matches_official": true
+  }
+ },
+ "GET /api/v1/payroll/{employee_id}/{run_id}": {
+  "curl": "curl -X GET \"$BASE/api/v1/payroll/EMP-0002/PR-2025-04\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "run_id": "PR-2025-04",
+   "employee_id": "EMP-0002",
+   "period_start": "2025-04-01",
+   "period_end": "2025-04-30",
+   "calendar_days": 30,
+   "days_employed": 30,
+   "lop_days": "0",
+   "payable_days": "30",
+   "monthly_fixed_gross": "144460.00",
+   "basic": "57784.00",
+   "hra": "28892.00",
+   "conveyance": "1600.00",
+   "medical": "1250.00",
+   "special_allowance": "54934.00",
+   "earned_fixed_pay": "144460.00",
+   "overtime_hours_paid": "0",
+   "overtime_pay": "0.00",
+   "variable_pay": "34670.40",
+   "gross_pay": "179130.40",
+   "pf_employee": "1800.00",
+   "esi_employee": "0.00",
+   "professional_tax": "200.00",
+   "tds": "18625.79",
+   "other_deductions": "0.00",
+   "total_deductions": "20625.79",
+   "net_pay": "158504.61",
+   "pf_employer": "1800.00",
+   "esi_employer": "0.00",
+   "employer_cost": "180930.40",
+   "explanation": [
+    "Payable days = 30 employed - 0 loss of pay = 30 of 30 calendar days",
+    "Earned fixed pay = 144460.00 (monthly fixed gross 144460.00 x 30/30, component by component)"
+   ]
+  }
+ },
+ "GET /api/v1/payslips/{employee_id}/{run_id}": {
+  "curl": "curl -X GET \"$BASE/api/v1/payslips/EMP-0002/PR-2025-04\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "company": "Zenith Nova Technologies Pvt Ltd",
+   "run_id": "PR-2025-04",
+   "period_label": "April 2025",
+   "period_start": "2025-04-01",
+   "period_end": "2025-04-30",
+   "pay_date": "2025-05-01",
+   "employee": {
+    "employee_id": "EMP-0002",
+    "name": "Jatin Jayaraman",
+    "department": "Finance & Accounts",
+    "role_title": "Finance Manager",
+    "hire_date": "2012-01-31",
+    "work_location": "Pune"
+   },
+   "days": {
+    "calendar_days": 30,
+    "days_employed": 30,
+    "lop_days": "0",
+    "payable_days": "30"
+   },
+   "earnings": [
+    {
+     "label": "Basic",
+     "amount": "57784.00",
+     "amount_display": "57,784.00"
+    },
+    {
+     "label": "House rent allowance",
+     "amount": "28892.00",
+     "amount_display": "28,892.00"
+    }
+   ],
+   "deductions": [
+    {
+     "label": "Provident fund (employee)",
+     "amount": "1800.00",
+     "amount_display": "1,800.00"
+    },
+    {
+     "label": "Professional tax",
+     "amount": "200.00",
+     "amount_display": "200.00"
+    }
+   ],
+   "gross_pay": "179130.40",
+   "gross_pay_display": "1,79,130.40",
+   "total_deductions": "20625.79",
+   "total_deductions_display": "20,625.79",
+   "net_pay": "158504.61",
+   "net_pay_display": "1,58,504.61",
+   "employer_contributions": [
+    {
+     "label": "Employer provident fund",
+     "amount": "1800.00",
+     "amount_display": "1,800.00"
+    },
+    {
+     "label": "Employer ESI",
+     "amount": "0.00",
+     "amount_display": "0.00"
+    }
+   ],
+   "calculation_steps": [
+    "Payable days = 30 employed - 0 loss of pay = 30 of 30 calendar days",
+    "Earned fixed pay = 144460.00 (monthly fixed gross 144460.00 x 30/30, component by component)"
+   ]
+  }
+ },
+ "GET /api/v1/payslips/{employee_id}/{run_id}/pdf": {
+  "curl": "curl -X GET \"$BASE/api/v1/payslips/EMP-0002/PR-2025-04/pdf\" -H \"Authorization: Bearer $TOKEN\"",
+  "response_note": "Returns a file (application/pdf)."
+ },
+ "GET /api/v1/ledger/accounts": {
+  "curl": "curl -X GET \"$BASE/api/v1/ledger/accounts\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": [
+   {
+    "account_code": "1000",
+    "account_name": "Assets",
+    "account_type": "ASSET",
+    "normal_balance": "DEBIT",
+    "parent_code": null,
+    "is_group": "Y",
+    "statement": "Balance Sheet",
+    "is_active": "Y"
+   },
+   {
+    "account_code": "1001",
+    "account_name": "Bank - Operating Account",
+    "account_type": "ASSET",
+    "normal_balance": "DEBIT",
+    "parent_code": "1000",
+    "is_group": "N",
+    "statement": "Balance Sheet",
+    "is_active": "Y"
+   }
+  ]
+ },
+ "GET /api/v1/ledger/accounts/{account_code}/balance": {
+  "curl": "curl -X GET \"$BASE/api/v1/ledger/accounts/1100/balance?as_of=2025-09-30\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "account_code": "1100",
+   "account_name": "Accounts Receivable",
+   "account_type": "ASSET",
+   "normal_balance": "DEBIT",
+   "is_group": false,
+   "as_of": "2025-09-30",
+   "debit_total": "561093368.00",
+   "credit_total": "441688602.00",
+   "balance": "119404766.00"
+  }
+ },
+ "GET /api/v1/ledger/trial-balance": {
+  "curl": "curl -X GET \"$BASE/api/v1/ledger/trial-balance?as_of=2025-09-30\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "as_of": "2025-09-30",
+   "rows": [
+    {
+     "account_code": "1001",
+     "account_name": "Bank - Operating Account",
+     "account_type": "ASSET",
+     "debit": "462575954.00",
+     "credit": "328511175.41"
+    },
+    {
+     "account_code": "1100",
+     "account_name": "Accounts Receivable",
+     "account_type": "ASSET",
+     "debit": "561093368.00",
+     "credit": "441688602.00"
+    }
+   ],
+   "total_debit": "1745140207.55",
+   "total_credit": "1745140207.55",
+   "balanced": true,
+   "assets": "291445901.99",
+   "liabilities": "66214729.73",
+   "equity": "161579764.00",
+   "income": "389166952.00",
+   "expenses": "325515543.74",
+   "equation_holds": true
+  }
+ },
+ "GET /api/v1/ledger/entries": {
+  "curl": "curl -X GET \"$BASE/api/v1/ledger/entries?source_type=PAYROLL_RUN&from_date=2025-04-01&to_date=2025-06-30&page_size=2\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "items": [
+    {
+     "entry_id": "JE-000105",
+     "entry_date": "2025-04-30",
+     "description": "Payroll posting PR-2025-04",
+     "source_type": "PAYROLL_RUN",
+     "source_id": "PR-2025-04",
+     "total_debit": "53363392.08",
+     "total_credit": "53363392.08"
+    },
+    {
+     "entry_id": "JE-000250",
+     "entry_date": "2025-05-31",
+     "description": "Payroll posting PR-2025-05",
+     "source_type": "PAYROLL_RUN",
+     "source_id": "PR-2025-05",
+     "total_debit": "40655815.02",
+     "total_credit": "40655815.02"
+    }
+   ],
+   "total": 3,
+   "page": 1,
+   "page_size": 2,
+   "pages": 2
+  }
+ },
+ "POST /api/v1/ledger/entries": {
+  "curl": "curl -X POST \"$BASE/api/v1/ledger/entries\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" -d '{\"entry_date\": \"2026-11-17\", \"description\": \"Office supplies paid in cash\", \"lines\": [{\"account_code\": \"5101\", \"debit\": \"1500.00\", \"credit\": \"0\"}, {\"account_code\": \"1000\", \"debit\": \"0\", \"credit\": \"1500.00\"}]}'",
+  "request": {
+   "entry_date": "2026-11-17",
+   "description": "Office supplies paid in cash",
+   "lines": [
+    {
+     "account_code": "5101",
+     "debit": "1500.00",
+     "credit": "0"
+    },
+    {
+     "account_code": "1000",
+     "debit": "0",
+     "credit": "1500.00"
+    }
+   ]
+  }
+ },
+ "GET /api/v1/ledger/entries/{entry_id}": {
+  "curl": "curl -X GET \"$BASE/api/v1/ledger/entries/JE-000105\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "entry_id": "JE-000105",
+   "entry_date": "2025-04-30",
+   "posting_period": "2025-04",
+   "financial_year": "2025-26",
+   "description": "Payroll posting PR-2025-04",
+   "source_type": "PAYROLL_RUN",
+   "source_id": "PR-2025-04",
+   "status": "POSTED",
+   "total_debit": "53363392.08",
+   "total_credit": "53363392.08",
+   "reverses_entry_id": null,
+   "lines": [
+    {
+     "account_code": "5001",
+     "credit": "0.00",
+     "line_description": "Salaries & Wages - D00",
+     "debit": "479009.00",
+     "line_no": 1,
+     "cost_center_department_id": "D00"
+    },
+    {
+     "account_code": "5004",
+     "credit": "0.00",
+     "line_description": "Employer PF Contribution - D00",
+     "debit": "1800.00",
+     "line_no": 2,
+     "cost_center_department_id": "D00"
+    }
+   ]
+  }
+ },
+ "PATCH /api/v1/ledger/entries/{entry_id}": {
+  "curl": "curl -X PATCH \"$BASE/api/v1/ledger/entries/JE-000105\" -H \"Authorization: Bearer $TOKEN\""
+ },
+ "PUT /api/v1/ledger/entries/{entry_id}": {
+  "curl": "curl -X PUT \"$BASE/api/v1/ledger/entries/JE-000105\" -H \"Authorization: Bearer $TOKEN\""
+ },
+ "DELETE /api/v1/ledger/entries/{entry_id}": {
+  "curl": "curl -X DELETE \"$BASE/api/v1/ledger/entries/JE-000105\" -H \"Authorization: Bearer $TOKEN\""
+ },
+ "POST /api/v1/ledger/entries/{entry_id}/reverse": {
+  "curl": "curl -X POST \"$BASE/api/v1/ledger/entries/JE-000105/reverse\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" -d '{\"reason\": \"Posted to the wrong account\", \"entry_date\": \"2026-11-18\"}'",
+  "request": {
+   "reason": "Posted to the wrong account",
+   "entry_date": "2026-11-18"
+  }
+ },
+ "GET /api/v1/ledger/payroll/{run_id}/preview": {
+  "curl": "curl -X GET \"$BASE/api/v1/ledger/payroll/PR-2025-04/preview\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "run_id": "PR-2025-04",
+   "posted": true,
+   "entry_id": "JE-000105",
+   "matches_posted": true,
+   "engine_lines": 43
+  }
+ },
+ "POST /api/v1/ledger/payroll/{run_id}/post": {
+  "curl": "curl -X POST \"$BASE/api/v1/ledger/payroll/PR-2025-04/post\" -H \"Authorization: Bearer $TOKEN\""
+ },
+ "POST /api/v1/payroll/runs/{run_id}/process": {
+  "curl": "curl -X POST \"$BASE/api/v1/payroll/runs/PR-2025-04/process\" -H \"Authorization: Bearer $TOKEN\""
+ },
+ "POST /api/v1/payroll/runs/{run_id}/approve": {
+  "curl": "curl -X POST \"$BASE/api/v1/payroll/runs/PR-2025-04/approve\" -H \"Authorization: Bearer $TOKEN\""
+ },
+ "POST /api/v1/payroll/runs/{run_id}/pay": {
+  "curl": "curl -X POST \"$BASE/api/v1/payroll/runs/PR-2025-04/pay?paid_date=2025-05-01\" -H \"Authorization: Bearer $TOKEN\""
+ },
+ "POST /api/v1/payroll/runs/{run_id}/reverse": {
+  "curl": "curl -X POST \"$BASE/api/v1/payroll/runs/PR-2025-04/reverse?reason=Wrong+attendance+file&reversal_date=2025-05-05\" -H \"Authorization: Bearer $TOKEN\""
+ },
+ "GET /api/v1/clients": {
+  "curl": "curl -X GET \"$BASE/api/v1/clients\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": [
+   {
+    "client_id": "CL-001",
+    "client_name": "Meridian Retail Pvt Ltd",
+    "industry": "Retail",
+    "city": "Chennai",
+    "country": "IN",
+    "client_type": "DOMESTIC",
+    "payment_terms_days": 30,
+    "is_active": "Y"
+   },
+   {
+    "client_id": "CL-002",
+    "client_name": "BlueRiver Logistics Ltd",
+    "industry": "Logistics",
+    "city": "Mumbai",
+    "country": "IN",
+    "client_type": "DOMESTIC",
+    "payment_terms_days": 45,
+    "is_active": "Y"
+   }
+  ]
+ },
+ "GET /api/v1/clients/{client_id}": {
+  "curl": "curl -X GET \"$BASE/api/v1/clients/CL-001\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "client_id": "CL-001",
+   "client_name": "Meridian Retail Pvt Ltd",
+   "industry": "Retail",
+   "city": "Chennai",
+   "country": "IN",
+   "client_type": "DOMESTIC",
+   "payment_terms_days": 30,
+   "is_active": "Y"
+  }
+ },
+ "GET /api/v1/invoices": {
+  "curl": "curl -X GET \"$BASE/api/v1/invoices?status=SENT&page_size=2\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "items": [
+    {
+     "invoice_id": "INV-00663",
+     "invoice_number": "INV/2026-27/0140",
+     "client_id": "CL-016",
+     "invoice_date": "2026-08-06",
+     "due_date": "2026-10-05",
+     "currency": "INR",
+     "subtotal": "2662900.00",
+     "gst_rate_percent": "18.00",
+     "gst_amount": "479322.00",
+     "total_amount": "3142222.00",
+     "amount_paid": "0.00",
+     "balance_due": "3142222.00",
+     "status": "SENT",
+     "ledger_entry_id": "JE-002269",
+     "items": [
+      {
+       "description": "Platform subscription - annual licence (monthly billing)",
+       "unit_price": "2662900.00",
+       "revenue_account": "4002",
+       "line_no": 1,
+       "quantity": "1.000",
+       "amount": "2662900.00"
+      }
+     ]
+    },
+    {
+     "invoice_id": "INV-00671",
+     "invoice_number": "INV/2026-27/0148",
+     "client_id": "CL-011",
+     "invoice_date": "2026-08-12",
+     "due_date": "2026-10-11",
+     "currency": "INR",
+     "subtotal": "1126800.00",
+     "gst_rate_percent": "18.00",
+     "gst_amount": "202824.00",
+     "total_amount": "1329624.00",
+     "amount_paid": "0.00",
+     "balance_due": "1329624.00",
+     "status": "SENT",
+     "ledger_entry_id": "JE-002295",
+     "items": [
+      {
+       "description": "QA & test automation services",
+       "unit_price": "14085.00",
+       "revenue_account": "4001",
+       "line_no": 1,
+       "quantity": "80.000",
+       "amount": "1126800.00"
+      }
+     ]
+    }
+   ],
+   "total": 49,
+   "page": 1,
+   "page_size": 2,
+   "pages": 25
+  }
+ },
+ "POST /api/v1/invoices": {
+  "curl": "curl -X POST \"$BASE/api/v1/invoices\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" -d '{\"client_id\": \"CL-001\", \"invoice_date\": \"2026-11-17\", \"due_date\": \"2026-12-17\", \"po_number\": \"PO-7781\", \"items\": [{\"description\": \"Platform engineering, November\", \"quantity\": \"160\", \"unit_price\": \"2500\", \"revenue_account\": \"4001\"}]}'",
+  "request": {
+   "client_id": "CL-001",
+   "invoice_date": "2026-11-17",
+   "due_date": "2026-12-17",
+   "po_number": "PO-7781",
+   "items": [
+    {
+     "description": "Platform engineering, November",
+     "quantity": "160",
+     "unit_price": "2500",
+     "revenue_account": "4001"
+    }
+   ]
+  }
+ },
+ "GET /api/v1/invoices/{invoice_id}": {
+  "curl": "curl -X GET \"$BASE/api/v1/invoices/INV-00663\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "invoice_id": "INV-00663",
+   "invoice_number": "INV/2026-27/0140",
+   "client_id": "CL-016",
+   "invoice_date": "2026-08-06",
+   "due_date": "2026-10-05",
+   "currency": "INR",
+   "subtotal": "2662900.00",
+   "gst_rate_percent": "18.00",
+   "gst_amount": "479322.00",
+   "total_amount": "3142222.00",
+   "amount_paid": "0.00",
+   "balance_due": "3142222.00",
+   "status": "SENT",
+   "ledger_entry_id": "JE-002269",
+   "items": [
+    {
+     "description": "Platform subscription - annual licence (monthly billing)",
+     "unit_price": "2662900.00",
+     "revenue_account": "4002",
+     "line_no": 1,
+     "quantity": "1.000",
+     "amount": "2662900.00"
+    }
+   ]
+  }
+ },
+ "POST /api/v1/invoices/mark-overdue": {
+  "curl": "curl -X POST \"$BASE/api/v1/invoices/mark-overdue?as_of=2026-11-17\" -H \"Authorization: Bearer $TOKEN\""
+ },
+ "POST /api/v1/invoices/{invoice_id}/send": {
+  "curl": "curl -X POST \"$BASE/api/v1/invoices/INV-00663/send\" -H \"Authorization: Bearer $TOKEN\""
+ },
+ "POST /api/v1/invoices/{invoice_id}/payments": {
+  "curl": "curl -X POST \"$BASE/api/v1/invoices/INV-00663/payments\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" -d '{\"amount\": \"50000.00\", \"payment_date\": \"2026-11-20\", \"payment_mode\": \"NEFT\", \"reference_no\": \"UTR2026112012345\"}'",
+  "request": {
+   "amount": "50000.00",
+   "payment_date": "2026-11-20",
+   "payment_mode": "NEFT",
+   "reference_no": "UTR2026112012345"
+  }
+ },
+ "POST /api/v1/invoices/{invoice_id}/cancel": {
+  "curl": "curl -X POST \"$BASE/api/v1/invoices/INV-00663/cancel\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" -d '{\"reason\": \"Raised against the wrong client\", \"cancel_date\": \"2026-11-18\"}'",
+  "request": {
+   "reason": "Raised against the wrong client",
+   "cancel_date": "2026-11-18"
+  }
+ },
+ "GET /api/v1/receivables": {
+  "curl": "curl -X GET \"$BASE/api/v1/receivables\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": [
+   {
+    "client_id": "CL-002",
+    "client_name": "BlueRiver Logistics Ltd",
+    "open_invoices": 6,
+    "balance_due": "17671562.00",
+    "overdue_amount": "17671562.00",
+    "oldest_due_date": "2026-10-18",
+    "invoices": [
+     {
+      "invoice_id": "INV-00708",
+      "invoice_number": "INV/2026-27/0185",
+      "due_date": "2026-10-18",
+      "status": "SENT",
+      "total_amount": "806648.00",
+      "amount_paid": "0.00",
+      "balance_due": "806648.00"
+     },
+     {
+      "invoice_id": "INV-00727",
+      "invoice_number": "INV/2026-27/0204",
+      "due_date": "2026-11-01",
+      "status": "SENT",
+      "total_amount": "1771062.00",
+      "amount_paid": "0.00",
+      "balance_due": "1771062.00"
+     }
+    ]
+   },
+   {
+    "client_id": "CL-016",
+    "client_name": "Triveni Steel Industries",
+    "open_invoices": 4,
+    "balance_due": "14464440.00",
+    "overdue_amount": "14464440.00",
+    "oldest_due_date": "2025-07-19",
+    "invoices": [
+     {
+      "invoice_id": "INV-00115",
+      "invoice_number": "INV/2025-26/0064",
+      "due_date": "2025-07-19",
+      "status": "OVERDUE",
+      "total_amount": "1647280.00",
+      "amount_paid": "0.00",
+      "balance_due": "1647280.00"
+     },
+     {
+      "invoice_id": "INV-00663",
+      "invoice_number": "INV/2026-27/0140",
+      "due_date": "2026-10-05",
+      "status": "SENT",
+      "total_amount": "3142222.00",
+      "amount_paid": "0.00",
+      "balance_due": "3142222.00"
+     }
+    ]
+   }
+  ]
+ },
+ "GET /api/v1/receivables/reconciliation": {
+  "curl": "curl -X GET \"$BASE/api/v1/receivables/reconciliation\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "ledger_receivable_1100": "139394278.00",
+   "open_invoices_balance_due": "139394278.00",
+   "difference": "0.00",
+   "matches": true,
+   "open_invoice_count": 62
+  }
+ },
+ "GET /api/v1/receivables/{client_id}": {
+  "curl": "curl -X GET \"$BASE/api/v1/receivables/CL-001\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "client_id": "CL-001",
+   "client_name": "Meridian Retail Pvt Ltd",
+   "open_invoices": 4,
+   "balance_due": "8447974.00",
+   "overdue_amount": "8447974.00",
+   "oldest_due_date": "2026-10-02",
+   "invoices": [
+    {
+     "invoice_id": "INV-00705",
+     "invoice_number": "INV/2026-27/0182",
+     "due_date": "2026-10-02",
+     "status": "SENT",
+     "total_amount": "1218822.00",
+     "amount_paid": "0.00",
+     "balance_due": "1218822.00"
+    },
+    {
+     "invoice_id": "INV-00723",
+     "invoice_number": "INV/2026-27/0200",
+     "due_date": "2026-10-15",
+     "status": "SENT",
+     "total_amount": "889484.00",
+     "amount_paid": "0.00",
+     "balance_due": "889484.00"
+    }
+   ]
+  }
+ },
+ "GET /api/v1/vendors": {
+  "curl": "curl -X GET \"$BASE/api/v1/vendors\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": [
+   {
+    "vendor_id": "V-001",
+    "payment_terms_days": 30,
+    "gst_registration": null,
+    "vendor_name": "Synthetic Vendor V-001",
+    "primary_expense_account": "5101",
+    "city": null,
+    "is_active": "Y"
+   },
+   {
+    "vendor_id": "V-002",
+    "payment_terms_days": 30,
+    "gst_registration": null,
+    "vendor_name": "Synthetic Vendor V-002",
+    "primary_expense_account": "5101",
+    "city": null,
+    "is_active": "Y"
+   }
+  ]
+ },
+ "GET /api/v1/expenses": {
+  "curl": "curl -X GET \"$BASE/api/v1/expenses\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": [
+   {
+    "expense_id": "EXP-00501",
+    "expense_date": "2026-09-30",
+    "category_account": "5107",
+    "vendor_id": "V-017",
+    "bill_reference": "BILL-2609-8433",
+    "description": "Marketing & Advertising - Sep 2026",
+    "department_id": "D05",
+    "amount_excl_gst": "340680.00",
+    "gst_rate_percent": "18.00",
+    "gst_amount": "61322.40",
+    "total_amount": "402002.40",
+    "due_date": "2026-10-30",
+    "paid_date": null,
+    "status": "UNPAID",
+    "payment_mode": null,
+    "submitted_by": "EMP-0403",
+    "approved_by": "EMP-0072",
+    "ledger_entry_id": "JE-002517",
+    "payment_ledger_entry_id": null
+   },
+   {
+    "expense_id": "EXP-00499",
+    "expense_date": "2026-09-29",
+    "category_account": "5103",
+    "vendor_id": "V-006",
+    "bill_reference": "BILL-2609-2299",
+    "description": "Internet & Telecom - Sep 2026",
+    "department_id": "D09",
+    "amount_excl_gst": "207200.00",
+    "gst_rate_percent": "18.00",
+    "gst_amount": "37296.00",
+    "total_amount": "244496.00",
+    "due_date": "2026-10-29",
+    "paid_date": null,
+    "status": "UNPAID",
+    "payment_mode": null,
+    "submitted_by": "EMP-0743",
+    "approved_by": "EMP-0121",
+    "ledger_entry_id": "JE-002510",
+    "payment_ledger_entry_id": null
+   }
+  ]
+ },
+ "POST /api/v1/expenses": {
+  "curl": "curl -X POST \"$BASE/api/v1/expenses\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" -d '{\"expense_date\": \"2026-11-10\", \"category_account\": \"5101\", \"vendor_id\": \"V-001\", \"bill_reference\": \"BILL-2291\", \"description\": \"Cloud hosting, November\", \"amount_excl_gst\": \"42000.00\", \"gst_rate_percent\": \"18\", \"due_date\": \"2026-12-10\"}'",
+  "request": {
+   "expense_date": "2026-11-10",
+   "category_account": "5101",
+   "vendor_id": "V-001",
+   "bill_reference": "BILL-2291",
+   "description": "Cloud hosting, November",
+   "amount_excl_gst": "42000.00",
+   "gst_rate_percent": "18",
+   "due_date": "2026-12-10"
+  }
+ },
+ "POST /api/v1/expenses/{expense_id}/approve": {
+  "curl": "curl -X POST \"$BASE/api/v1/expenses/EXP-00001/approve\" -H \"Authorization: Bearer $TOKEN\""
+ },
+ "POST /api/v1/expenses/{expense_id}/payments": {
+  "curl": "curl -X POST \"$BASE/api/v1/expenses/EXP-00001/payments\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" -d '{\"paid_date\": \"2026-11-25\", \"payment_mode\": \"NEFT\"}'",
+  "request": {
+   "paid_date": "2026-11-25",
+   "payment_mode": "NEFT"
+  }
+ },
+ "GET /api/v1/reports/expenses/monthly": {
+  "curl": "curl -X GET \"$BASE/api/v1/reports/expenses/monthly\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": [
+   {
+    "month": "2025-04",
+    "vendor_id": "V-002",
+    "vendor_name": "Synthetic Vendor V-002",
+    "total_spend": "83367.00"
+   },
+   {
+    "month": "2025-04",
+    "vendor_id": "V-003",
+    "vendor_name": "Synthetic Vendor V-003",
+    "total_spend": "2730921.20"
+   }
+  ]
+ },
+ "POST /api/v1/auth/login": {
+  "curl": "curl -X POST \"$BASE/api/v1/auth/login\" -H \"Content-Type: application/json\" -d '{\"email\": \"hr@ledgerforge.local\", \"password\": \"your-password\"}'",
+  "request": {
+   "email": "hr@ledgerforge.local",
+   "password": "your-password"
+  }
+ },
+ "GET /api/v1/tax/slabs": {
+  "curl": "curl -X GET \"$BASE/api/v1/tax/slabs?financial_year=FY2025-26\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": [
+   {
+    "slab_id": "TS-001",
+    "regime": "NEW",
+    "financial_year": "FY2025-26",
+    "income_from": "0.00",
+    "income_to": "400000.00",
+    "rate_percent": "0.00",
+    "effective_from": "2025-04-01"
+   },
+   {
+    "slab_id": "TS-002",
+    "regime": "NEW",
+    "financial_year": "FY2025-26",
+    "income_from": "400000.00",
+    "income_to": "800000.00",
+    "rate_percent": "5.00",
+    "effective_from": "2025-04-01"
+   }
+  ]
+ },
+ "PUT /api/v1/tax/slabs/{slab_id}": {
+  "curl": "curl -X PUT \"$BASE/api/v1/tax/slabs/TS-001\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" -d '{\"effective_from\": \"2027-04-01\", \"rate_percent\": \"10\", \"reason\": \"Budget 2027 change\"}'",
+  "request": {
+   "effective_from": "2027-04-01",
+   "rate_percent": "10",
+   "reason": "Budget 2027 change"
+  }
+ },
+ "GET /api/v1/tax/parameters": {
+  "curl": "curl -X GET \"$BASE/api/v1/tax/parameters\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": [
+   {
+    "parameter": "health_education_cess_percent",
+    "value": "4.00",
+    "effective_from": "2025-04-01"
+   },
+   {
+    "parameter": "rebate_threshold_taxable",
+    "value": "1200000.00",
+    "effective_from": "2025-04-01"
+   }
+  ]
+ },
+ "PUT /api/v1/tax/parameters/{parameter}": {
+  "curl": "curl -X PUT \"$BASE/api/v1/tax/parameters/standard_deduction\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" -d '{\"value\": \"75000\", \"effective_from\": \"2027-04-01\", \"reason\": \"Budget 2027 change\"}'",
+  "request": {
+   "value": "75000",
+   "effective_from": "2027-04-01",
+   "reason": "Budget 2027 change"
+  }
+ },
+ "GET /api/v1/tax/audit": {
+  "curl": "curl -X GET \"$BASE/api/v1/tax/audit\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": []
+ },
+ "GET /api/v1/tax/breakdown": {
+  "curl": "curl -X GET \"$BASE/api/v1/tax/breakdown?monthly_fixed_gross=100000&on=2025-09-30\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "on": "2025-09-30",
+   "financial_year": "FY2025-26",
+   "monthly_fixed_gross": "100000",
+   "annual_fixed_pay": "1200000",
+   "standard_deduction": "75000.00",
+   "annual_taxable_income": "1125000.00",
+   "slab_tax": "52500.00",
+   "rebate": "52500.00",
+   "marginal_relief": "0.00",
+   "cess": "0.00",
+   "annual_tax": "0.00",
+   "monthly_tax": "0.00"
+  }
+ },
+ "GET /api/v1/reports/statutory/reconciliation": {
+  "curl": "curl -X GET \"$BASE/api/v1/reports/statutory/reconciliation\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "runs": 18,
+   "all_ok": true,
+   "failing_runs": [],
+   "results": [
+    {
+     "run_id": "PR-2025-04",
+     "period_end": "2025-04-30",
+     "ledger_entry_id": "JE-000105",
+     "all_ok": true,
+     "checks": [
+      {
+       "check": "PF (employee + employer)",
+       "report_total": 1237927.88,
+       "payroll_sum": 1237927.88,
+       "ledger_amount": 1237927.88,
+       "ledger_account": "2110",
+       "ok": true
+      },
+      {
+       "check": "ESI (employee + employer)",
+       "report_total": 5314.1,
+       "payroll_sum": 5314.1,
+       "ledger_amount": 5314.1,
+       "ledger_account": "2120",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "run_id": "PR-2025-05",
+     "period_end": "2025-05-31",
+     "ledger_entry_id": "JE-000250",
+     "all_ok": true,
+     "checks": [
+      {
+       "check": "PF (employee + employer)",
+       "report_total": 1231605.1,
+       "payroll_sum": 1231605.1,
+       "ledger_amount": 1231605.1,
+       "ledger_account": "2110",
+       "ok": true
+      },
+      {
+       "check": "ESI (employee + employer)",
+       "report_total": 4106.68,
+       "payroll_sum": 4106.68,
+       "ledger_amount": 4106.68,
+       "ledger_account": "2120",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "GET /api/v1/reports/statutory/{run_id}/reconciliation": {
+  "curl": "curl -X GET \"$BASE/api/v1/reports/statutory/PR-2025-04/reconciliation\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "run_id": "PR-2025-04",
+   "period_end": "2025-04-30",
+   "ledger_entry_id": "JE-000105",
+   "all_ok": true,
+   "checks": [
+    {
+     "check": "PF (employee + employer)",
+     "report_total": 1237927.88,
+     "payroll_sum": 1237927.88,
+     "ledger_amount": 1237927.88,
+     "ledger_account": "2110",
+     "ok": true
+    },
+    {
+     "check": "ESI (employee + employer)",
+     "report_total": 5314.1,
+     "payroll_sum": 5314.1,
+     "ledger_amount": 5314.1,
+     "ledger_account": "2120",
+     "ok": true
+    }
+   ]
+  }
+ },
+ "GET /api/v1/reports/statutory/{run_id}/{kind}": {
+  "curl": "curl -X GET \"$BASE/api/v1/reports/statutory/PR-2025-04/pf?format=json\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "report": "PF",
+   "run_id": "PR-2025-04",
+   "period_start": "2025-04-01",
+   "period_end": "2025-04-30",
+   "run_status": "PAID",
+   "employees": 358,
+   "rows": [
+    {
+     "employee_id": "EMP-0002",
+     "employee_name": "Jatin Jayaraman",
+     "basic_earned": 57784.0,
+     "pf_wage": 15000.0,
+     "employee_share": 1800.0,
+     "employer_share": 1800.0,
+     "total": 3600.0
+    },
+    {
+     "employee_id": "EMP-0004",
+     "employee_name": "Zaid Selvam",
+     "basic_earned": 41575.0,
+     "pf_wage": 15000.0,
+     "employee_share": 1800.0,
+     "employer_share": 1800.0,
+     "total": 3600.0
+    }
+   ],
+   "totals": {
+    "pf_wage": 5158032.84,
+    "employee_share": 618963.94,
+    "employer_share": 618963.94,
+    "total": 1237927.88
+   }
+  }
+ },
+ "GET /api/v1/reports/trial-balance": {
+  "curl": "curl -X GET \"$BASE/api/v1/reports/trial-balance?from_date=2025-04-01&to_date=2025-09-30\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "from_date": "2025-04-01",
+   "to_date": "2025-09-30",
+   "rows": [
+    {
+     "account_code": "1001",
+     "account_name": "Bank - Operating Account",
+     "account_type": "ASSET",
+     "debit": 462575954.0,
+     "credit": 328511175.41,
+     "debit_balance": 134064778.59,
+     "credit_balance": 0.0
+    },
+    {
+     "account_code": "1100",
+     "account_name": "Accounts Receivable",
+     "account_type": "ASSET",
+     "debit": 561093368.0,
+     "credit": 441688602.0,
+     "debit_balance": 119404766.0,
+     "credit_balance": 0.0
+    }
+   ],
+   "total_debit": 1745140207.55,
+   "total_credit": 1745140207.55,
+   "total_debit_balance": 631061445.73,
+   "total_credit_balance": 631061445.73,
+   "balanced": true,
+   "lines_on_group_accounts": 0
+  }
+ },
+ "GET /api/v1/reports/profit-and-loss": {
+  "curl": "curl -X GET \"$BASE/api/v1/reports/profit-and-loss?from_date=2025-04-01&to_date=2025-09-30\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "from_date": "2025-04-01",
+   "to_date": "2025-09-30",
+   "income": [
+    {
+     "account_code": "4000",
+     "account_name": "Income",
+     "is_group": true,
+     "amount": 389166952.0,
+     "children": [
+      {
+       "account_code": "4001",
+       "account_name": "Software Services Revenue",
+       "is_group": false,
+       "amount": 192669300.0,
+       "children": []
+      },
+      {
+       "account_code": "4002",
+       "account_name": "Subscription (SaaS) Revenue",
+       "is_group": false,
+       "amount": 112602000.0,
+       "children": []
+      }
+     ]
+    }
+   ],
+   "total_income": 389166952.0,
+   "expenses": [
+    {
+     "account_code": "5000",
+     "account_name": "Expenses",
+     "is_group": true,
+     "amount": 325515543.74,
+     "children": [
+      {
+       "account_code": "5001",
+       "account_name": "Salaries & Wages",
+       "is_group": false,
+       "amount": 244561186.89,
+       "children": []
+      },
+      {
+       "account_code": "5002",
+       "account_name": "Overtime Expense",
+       "is_group": false,
+       "amount": 949511.77,
+       "children": []
+      }
+     ]
+    }
+   ],
+   "total_expenses": 325515543.74,
+   "net_profit": 63651408.26
+  }
+ },
+ "GET /api/v1/reports/balance-sheet": {
+  "curl": "curl -X GET \"$BASE/api/v1/reports/balance-sheet?as_of=2025-09-30\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "as_of": "2025-09-30",
+   "financial_year_start": "2025-04-01",
+   "assets": [
+    {
+     "account_code": "1000",
+     "account_name": "Assets",
+     "is_group": true,
+     "amount": 291445901.99,
+     "children": [
+      {
+       "account_code": "1001",
+       "account_name": "Bank - Operating Account",
+       "is_group": false,
+       "amount": 134064778.59,
+       "children": []
+      },
+      {
+       "account_code": "1100",
+       "account_name": "Accounts Receivable",
+       "is_group": false,
+       "amount": 119404766.0,
+       "children": []
+      }
+     ]
+    }
+   ],
+   "total_assets": 291445901.99,
+   "liabilities": [
+    {
+     "account_code": "2000",
+     "account_name": "Liabilities",
+     "is_group": true,
+     "amount": 66214729.73,
+     "children": [
+      {
+       "account_code": "2001",
+       "account_name": "Accounts Payable",
+       "is_group": false,
+       "amount": 10067221.0,
+       "children": []
+      },
+      {
+       "account_code": "2100",
+       "account_name": "Salaries Payable",
+       "is_group": false,
+       "amount": 41018291.48,
+       "children": []
+      }
+     ]
+    }
+   ],
+   "total_liabilities": 66214729.73,
+   "equity": [
+    {
+     "account_code": "3000",
+     "account_name": "Equity",
+     "is_group": true,
+     "amount": 161579764.0,
+     "children": [
+      {
+       "account_code": "3001",
+       "account_name": "Share Capital",
+       "is_group": false,
+       "amount": 100000000.0,
+       "children": []
+      },
+      {
+       "account_code": "3100",
+       "account_name": "Retained Earnings",
+       "is_group": false,
+       "amount": 61579764.0,
+       "children": []
+      }
+     ]
+    }
+   ],
+   "equity_accounts": 161579764.0,
+   "earlier_years_profit": 0.0,
+   "current_profit": 63651408.26,
+   "total_equity": 225231172.26,
+   "total_liabilities_and_equity": 291445901.99,
+   "difference": 0.0,
+   "balanced": true
+  }
+ },
+ "POST /api/v1/payroll/bulk-runs": {
+  "curl": "curl -X POST \"$BASE/api/v1/payroll/bulk-runs\" -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" -d '{\"run_ids\": [\"PR-2025-04\", \"PR-2025-05\"]}'",
+  "request": {
+   "run_ids": [
+    "PR-2025-04",
+    "PR-2025-05"
+   ]
+  }
+ },
+ "GET /api/v1/jobs/{job_id}": {
+  "curl": "curl -X GET \"$BASE/api/v1/jobs/b39ae072-bb08-47a3-a1d0-088e0e9f4844\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": {
+   "job_id": "b39ae072-bb08-47a3-a1d0-088e0e9f4844",
+   "kind": "bulk_payroll_calculation",
+   "status": "SUCCEEDED",
+   "progress": {
+    "done": 2,
+    "total": 2,
+    "percent": 100.0
+   },
+   "result": {
+    "runs": [
+     {
+      "run_id": "PR-2025-04",
+      "employees": 386,
+      "gross_pay": "52740110.43",
+      "total_deductions": "6704999.27",
+      "net_pay": "46035111.16",
+      "employer_cost": "53363392.08",
+      "matches_official": true
+     },
+     {
+      "run_id": "PR-2025-05",
+      "employees": 386,
+      "gross_pay": "40036675.79",
+      "total_deductions": "4188952.36",
+      "net_pay": "35847723.43",
+      "employer_cost": "40655815.02",
+      "matches_official": true
+     }
+    ],
+    "runs_calculated": 2,
+    "all_match_official": true,
+    "employee_months": 772
+   },
+   "error": null,
+   "created_at": "2026-11-17T05:28:19.723924",
+   "started_at": "2026-11-17T05:28:19.740829",
+   "finished_at": "2026-11-17T05:28:20.173702"
+  }
+ },
+ "GET /api/v1/jobs": {
+  "curl": "curl -X GET \"$BASE/api/v1/jobs\" -H \"Authorization: Bearer $TOKEN\"",
+  "response": [
+   {
+    "job_id": "b39ae072-bb08-47a3-a1d0-088e0e9f4844",
+    "kind": "bulk_payroll_calculation",
+    "status": "SUCCEEDED",
+    "progress": {
+     "done": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "result": {
+     "runs": [
+      {
+       "run_id": "PR-2025-04",
+       "employees": 386,
+       "gross_pay": "52740110.43",
+       "total_deductions": "6704999.27",
+       "net_pay": "46035111.16",
+       "employer_cost": "53363392.08",
+       "matches_official": true
+      },
+      {
+       "run_id": "PR-2025-05",
+       "employees": 386,
+       "gross_pay": "40036675.79",
+       "total_deductions": "4188952.36",
+       "net_pay": "35847723.43",
+       "employer_cost": "40655815.02",
+       "matches_official": true
+      }
+     ],
+     "runs_calculated": 2,
+     "all_match_official": true,
+     "employee_months": 772
+    },
+    "error": null,
+    "created_at": "2026-11-17T05:28:19.723924",
+    "started_at": "2026-11-17T05:28:19.740829",
+    "finished_at": "2026-11-17T05:28:20.173702"
+   }
+  ]
+ },
+ "GET /api/v1/exports/employees": {
+  "curl": "curl -X GET \"$BASE/api/v1/exports/employees?format=csv&hired_from=2024-01-01\" -H \"Authorization: Bearer $TOKEN\"",
+  "response_note": "Returns a file (text/csv), for example: 'employee_id,first_name,last_name,full_name,work_email,hire_date,exit_date,employment_status,employment_type,department_id,role_id,manager_id'"
+ },
+ "GET /api/v1/exports/payroll": {
+  "curl": "curl -X GET \"$BASE/api/v1/exports/payroll?format=csv&run_id=PR-2025-04\" -H \"Authorization: Bearer $TOKEN\"",
+  "response_note": "Returns a file (text/csv), for example: 'payroll_item_id,run_id,employee_id,period_start,period_end,department_id,role_id,calendar_days,days_employed,lop_days,payable_days,monthly_f'"
+ },
+ "GET /api/v1/exports/ledger": {
+  "curl": "curl -X GET \"$BASE/api/v1/exports/ledger?format=csv&from_date=2025-04-01&to_date=2025-04-30\" -H \"Authorization: Bearer $TOKEN\"",
+  "response_note": "Returns a file (text/csv), for example: 'entry_id,entry_date,posting_period,source_type,source_id,status,line_id,line_no,account_code,debit,credit,cost_center_department_id,line_des'"
+ }
+}

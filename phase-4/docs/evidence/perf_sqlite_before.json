@@ -1,0 +1,39 @@
+{
+  "database": "sqlite",
+  "queries": {
+    "Q1 employee search (name/e-mail contains 'sha')": {
+      "median_ms": 0.15,
+      "plan": "SCAN employees USING INDEX sqlite_autoindex_employees_1"
+    },
+    "Q2 attendance of one employee, one month": {
+      "median_ms": 0.1,
+      "plan": "SEARCH attendance USING INDEX ix_attendance_employee_date (employee_id=? AND attendance_date>? AND attendance_date<?)"
+    },
+    "Q3 trial balance (sum of every journal line by account)": {
+      "median_ms": 3.91,
+      "plan": "SCAN l USING INDEX ix_journal_lines_account_code; SEARCH e USING INDEX sqlite_autoindex_journal_entries_1 (entry_id=?)"
+    },
+    "Q4 payroll rows of one month": {
+      "median_ms": 1.75,
+      "plan": "SEARCH payroll_items USING INDEX ix_payroll_items_run_employee (run_id=?)"
+    },
+    "Q5 ledger lines of one account in a date range": {
+      "median_ms": 1.17,
+      "plan": "SEARCH l USING INDEX ix_journal_lines_account_code (account_code=?); SEARCH e USING INDEX sqlite_autoindex_journal_entries_1 (entry_id=?); USE TEMP B-TREE FOR ORDER BY"
+    },
+    "Q6 open invoices of one client": {
+      "median_ms": 0.12,
+      "plan": "SEARCH invoices USING INDEX ix_invoices_client_id (client_id=?)"
+    },
+    "Q7 who worked in a department on a date": {
+      "median_ms": 0.11,
+      "plan": "SEARCH a USING INDEX ix_assignments_dept_dates (department_id=? AND effective_from<?); SEARCH e USING COVERING INDEX sqlite_autoindex_employees_1 (employee_id=?)"
+    },
+    "Q8 expenses of one vendor, newest first": {
+      "median_ms": 0.13,
+      "plan": "SEARCH expenses USING INDEX ix_expenses_vendor_id (vendor_id=?); USE TEMP B-TREE FOR ORDER BY"
+    }
+  },
+  "payroll_18_months_seconds": 2.72,
+  "payroll_employee_months": 7340
+}

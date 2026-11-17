@@ -1,0 +1,25 @@
+# Nothing in this list can end up inside the image.
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.dump
+backups/
+.git
+.github
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.hypothesis
+.coverage
+htmlcov
+tests
+docs
+evidence
+my_export
+final_export
+live_export
+*.md

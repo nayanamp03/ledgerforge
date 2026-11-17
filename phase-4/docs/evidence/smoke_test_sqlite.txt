@@ -1,0 +1,15 @@
+Smoke test against http://127.0.0.1:8765
+
+PASS  Health (database answers)  -  HTTP 200 
+PASS  Login  -  HTTP 200
+PASS  Versioned API lists the payroll runs  -  HTTP 200, runs=18
+PASS  One payroll calculation (PR-2025-04) equals the official totals  -  HTTP 200, employees=386, net=46035111.16
+PASS  Old unversioned path is gone  -  HTTP 404
+PASS  Employees endpoint answers  -  HTTP 200
+PASS  Endpoints are protected (no token = 401)  -  HTTP 401
+PASS  Background job accepted (202)  -  HTTP 202
+PASS  Background job finishes and matches official totals  -  status=SUCCEEDED
+PASS  Web interface /ui loads  -  HTTP 200
+PASS  /docs opens  -  HTTP 200
+
+11/11 checks passed

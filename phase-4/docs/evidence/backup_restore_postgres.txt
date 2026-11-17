@@ -1,0 +1,35 @@
+restored into the fresh database
+table                           source  restored
+alembic_version                      1         1  OK
+attendance                      150155    150155  OK
+background_jobs                      1         1  OK
+chart_of_accounts                   47        47  OK
+clients                             28        28  OK
+departments                         11        11  OK
+employee_assignments              1606      1606  OK
+employees                          745       745  OK
+expenses                           501       501  OK
+holidays                            19        19  OK
+invoice_items                     1542      1542  OK
+invoice_payments                   709       709  OK
+invoices                           743       743  OK
+journal_entries                   2524      2524  OK
+journal_lines                     6784      6784  OK
+leave_balances                     441       441  OK
+leave_requests                    3441      3441  OK
+leave_types                          6         6  OK
+payroll_adjustments               7340      7340  OK
+payroll_items                     7340      7340  OK
+payroll_runs                        18        18  OK
+roles                               58        58  OK
+salary_components                   14        14  OK
+salary_revisions                  2459      2459  OK
+salary_structures                12295     12295  OK
+statutory_rates                     11        11  OK
+tax_parameters                       3         3  OK
+tax_rule_audit                       0         0  OK
+tax_slabs                           14        14  OK
+users                                4         4  OK
+vendors                             30        30  OK
+
+RESTORE CHECK: every table has the same number of rows
