@@ -1,8 +1,3 @@
-"""A tiny in-process TTL cache for one expensive report (Task 18).
-
-Safe by construction: the cache key contains a *fingerprint of the ledger* (entry count, newest entry id, total debits).
-The moment anything is posted, the fingerprint changes, the old key is never asked for again, and the report is
-recomputed. So a cached report can never show stale books; the TTL only bounds memory."""
 from __future__ import annotations
 
 import threading
