@@ -1,6 +1,3 @@
-"""Optional load test (Task 18).   pip install locust
-    locust -f locustfile.py --headless -u 50 -r 5 -t 1m --host http://127.0.0.1:8000
-Set LOCUST_EMAIL and LOCUST_PASSWORD. Record the slowest response time from the summary."""
 import os
 
 from locust import HttpUser, between, task
