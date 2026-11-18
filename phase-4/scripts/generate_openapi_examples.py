@@ -1,10 +1,3 @@
-"""Task 19: build app/openapi_examples.json with a REAL example for every endpoint.
-
-For each GET endpoint the script calls the running application on the seeded database and stores a shortened copy of
-the real answer. For every endpoint it also stores a copy-paste curl command, and for endpoints that take a body, a
-realistic request body. app/openapi_examples.py then merges the file into the /docs page.
-
-    python -m scripts.generate_openapi_examples       # needs a seeded database (DATABASE_URL) and the 4 demo roles"""
 from __future__ import annotations
 
 import json
