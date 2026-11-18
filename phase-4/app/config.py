@@ -3,7 +3,6 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Every setting comes from an environment variable (or a local .env file). Nothing secret has a real default."""
 
     database_url: str = "sqlite:///./ledgerforge.db"
     data_dir: str = "./data"
