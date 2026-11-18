@@ -1,14 +1,3 @@
-"""Task 18: back up the database and PROVE the backup restores.
-
-    python -m scripts.backup backup  --out backups/            # make a backup file
-    python -m scripts.backup restore backups/<file> --target-url postgresql://user:pw@host/fresh_db
-    python -m scripts.backup verify  backups/<file> --target-url <fresh database url>   # restore + compare row counts
-
-SQLite:      uses SQLite's own online-backup API (consistent even while the app is running).
-PostgreSQL:  uses pg_dump (custom format) and pg_restore. These tools must be installed (they are in the postgres image
-             and in `apt install postgresql-client`).
-The connection string comes from DATABASE_URL (never typed into a file). Passwords are passed to pg_* through the
-PGPASSWORD environment variable, so they never appear in the process list or in logs."""
 from __future__ import annotations
 
 import argparse
