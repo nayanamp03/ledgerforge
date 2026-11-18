@@ -1,8 +1,3 @@
-"""CSV / Excel exports with date filters and an incremental mode (Task 19).
-
-* CSV is streamed in chunks, so a million rows never sit in memory.
-* `since=YYYY-MM-DD` returns only rows that appeared or changed on/after that date (incremental export).
-* Every export opens its OWN database session, because a streamed response outlives the request's session."""
 from __future__ import annotations
 
 import csv
