@@ -1,11 +1,3 @@
-"""Smoke test against a running LedgerForge (local, staging or live).
-
-    python smoke_test.py --base-url https://your-app.onrender.com --email hr@ledgerforge.local --password '...'
-    (or set SMOKE_BASE_URL, SMOKE_EMAIL, SMOKE_PASSWORD)
-
-Checks: health (database answers) -> login -> versioned API answers -> one payroll calculation matches the official
-totals -> the 18-month background job starts and reports progress -> the web interface loads.
-Uses only the Python standard library, so it runs anywhere. Exit code 0 = all passed."""
 from __future__ import annotations
 
 import argparse
