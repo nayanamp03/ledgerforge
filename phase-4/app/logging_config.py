@@ -1,4 +1,3 @@
-"""Structured (JSON) logs: one JSON object per line, easy to search with grep/jq or any log service."""
 from __future__ import annotations
 
 import json
