@@ -1,4 +1,3 @@
-"""Task 16 and 18 plumbing: cache, JSON logs, config, container hygiene, backup, bootstrap."""
 import json
 import logging
 import time

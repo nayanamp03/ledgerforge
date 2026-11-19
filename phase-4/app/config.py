@@ -9,7 +9,6 @@ class Settings(BaseSettings):
     data_dir: str = "./data"
     secret_key: str
 
-    # Task 16: environment name, queue and logging
     environment: str = "local"  # local | staging | production
     celery_broker_url: str = ""  # e.g. redis://redis:6379/0 ; empty = no queue configured
     celery_always_eager: bool = False  # True = run jobs inside the API process (tests, laptop without Redis)

@@ -1,4 +1,3 @@
-"""Task 16: every business route lives under /api/v1; /health tests the database."""
 import pytest
 
 from app.config import API_PREFIX

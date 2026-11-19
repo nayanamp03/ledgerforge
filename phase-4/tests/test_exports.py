@@ -1,4 +1,3 @@
-"""Task 19: exports with date filters, incremental mode, streaming CSV and Excel."""
 import csv
 import io
 from pathlib import Path

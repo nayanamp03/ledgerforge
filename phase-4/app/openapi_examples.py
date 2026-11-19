@@ -1,5 +1,3 @@
-"""Merges app/openapi_examples.json (real examples, made by scripts/generate_openapi_examples.py) into the OpenAPI
-document, so every endpoint on /docs shows a copy-paste curl command, and a request body and/or a real response."""
 from __future__ import annotations
 
 import json

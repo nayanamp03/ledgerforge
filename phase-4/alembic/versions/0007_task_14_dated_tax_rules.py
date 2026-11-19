@@ -13,9 +13,7 @@ depends_on = None
 
 
 def upgrade() -> None:
-    # 1. tax_parameters: a parameter may now have several dated versions (primary key = parameter + effective_from).
-    #    Existing rows become the version in force since the start of FY2025-26.
-    #    SQLite cannot change a primary key in place, so the table is rebuilt (this also works on PostgreSQL).
+    
     bind = op.get_bind()
     rows = bind.execute(sa.text("SELECT parameter, value, note FROM tax_parameters")).fetchall()
     op.drop_table("tax_parameters")

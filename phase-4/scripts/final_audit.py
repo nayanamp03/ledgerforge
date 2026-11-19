@@ -1,12 +1,3 @@
-"""Task 20 final audit: export the data of the database you point DATABASE_URL at, then run the five official checks
-and the payroll comparison, and also compare the payroll rows served by the export API with the official rows.
-
-    # against the LIVE database (set DATABASE_URL to the hosted connection string for this one command only)
-    DATABASE_URL=postgresql://... SECRET_KEY=x python -m scripts.final_audit --out live_export
-    # optionally also test the live API's payroll export:
-    ... --base-url https://your-app.example.com --email admin@... --password '...'
-
-Exit code 0 only if everything passes. Output is plain text: paste it into the report."""
 from __future__ import annotations
 
 import argparse

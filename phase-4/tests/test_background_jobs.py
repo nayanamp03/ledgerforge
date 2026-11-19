@@ -1,4 +1,3 @@
-"""Task 16: the 18-month payroll as a background job with a progress endpoint."""
 import json
 from datetime import datetime, timedelta, timezone
 

@@ -11,7 +11,6 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name, disable_existing_loggers=False)
 
-# Normally the URL comes from .env. Tests can pass a different one with config.attributes["override_url"].
 DB_URL = config.attributes.get("override_url") or settings.database_url
 config.set_main_option("sqlalchemy.url", DB_URL.replace("%", "%%"))
 target_metadata = Base.metadata
@@ -38,7 +37,7 @@ def run_migrations_online() -> None:
         context.configure(
             connection=connection,
             target_metadata=target_metadata,
-            render_as_batch=True,  # lets SQLite "ALTER" tables later
+            render_as_batch=True,  
             compare_type=True,
         )
         with context.begin_transaction():

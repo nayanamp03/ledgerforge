@@ -1,9 +1,3 @@
-"""Task 18: time the 18-month payroll and the slowest queries, show EXPLAIN, write a before/after table.
-
-    python -m scripts.perf_report                 # prints a table (run before AND after adding indexes)
-    python -m scripts.perf_report --json out.json # also save the numbers
-
-Works on SQLite (EXPLAIN QUERY PLAN) and PostgreSQL (EXPLAIN ANALYZE)."""
 from __future__ import annotations
 
 import argparse

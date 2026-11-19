@@ -1,6 +1,3 @@
-# LedgerForge image. Used by the API and the worker (same code, different command).
-# NO secret is copied or baked in: .env is excluded by .dockerignore and every setting arrives as an
-# environment variable when the container starts.
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -13,7 +10,6 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 
-# Only what the running service needs. (tests, docs, .env, *.db, .git are excluded by .dockerignore)
 COPY alembic.ini ./
 COPY alembic ./alembic
 COPY app ./app

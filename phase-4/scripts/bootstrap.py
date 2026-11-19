@@ -1,10 +1,3 @@
-"""Container start-up: wait for the database, migrate, load the seed data ONLY if the database is empty,
-create the first admin login from environment variables. Safe to run on every start (idempotent).
-
-    python -m scripts.bootstrap
-
-Environment: DATABASE_URL, SECRET_KEY (required);  ADMIN_EMAIL + ADMIN_PASSWORD (optional: creates/keeps one ADMIN login);
-DEMO_USER_PASSWORD (optional: also creates the four demo logins hr@/accountant@/employee@... for a demo or staging site)."""
 from __future__ import annotations
 
 import logging

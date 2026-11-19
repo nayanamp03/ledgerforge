@@ -7,8 +7,7 @@ from .config import settings
 
 _is_sqlite = settings.database_url.startswith("sqlite")
 if _is_sqlite:
-    # SQLite has no native DECIMAL, so SQLAlchemy warns on every Numeric column. Our values are exact
-    # (we send Decimal in and get Decimal back); PostgreSQL, used in production, has a real NUMERIC type.
+    
     warnings.filterwarnings("ignore", message=".*does \\*not\\* support Decimal objects natively.*")
 engine = create_engine(
     settings.database_url,
@@ -16,7 +15,7 @@ engine = create_engine(
 )
 
 if _is_sqlite:
-    # SQLite ignores foreign keys unless you switch them on for every connection.
+
     @event.listens_for(engine, "connect")
     def _enable_sqlite_fks(dbapi_connection, _record):
         cursor = dbapi_connection.cursor()

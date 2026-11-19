@@ -3,10 +3,6 @@ from sqlalchemy import create_engine, inspect
 
 from tests.conftest import TMP, alembic_config
 
-# EXPECTED = {
-#     "departments", "roles", "employees", "employee_assignments",
-#     "salary_components", "salary_revisions", "salary_structures", "alembic_version",
-# }
 
 EXPECTED = {
     "departments", "roles", "employees", "employee_assignments",

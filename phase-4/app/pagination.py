@@ -1,7 +1,3 @@
-"""One pagination helper for every list endpoint (Task 18).
-
-List endpoints keep returning a plain JSON list; the paging information travels in response headers:
-X-Total-Count, X-Page, X-Page-Size. Query parameters: ?page=1&page_size=100 (page_size is capped at 500)."""
 from dataclasses import dataclass
 
 from fastapi import Query, Response

@@ -1,4 +1,3 @@
-"""Phase 4 coverage run: the two weakest areas were the login endpoint and payroll-to-ledger reconciliation."""
 from dataclasses import replace
 
 from sqlalchemy import select

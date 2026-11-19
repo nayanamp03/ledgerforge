@@ -1,9 +1,3 @@
-"""Background jobs (Task 16).
-
-The API only *creates a job row and puts a message on the queue*. A worker process does the heavy work and
-writes its progress (done / total) into the `background_jobs` table after every step. The progress endpoint
-just reads that row, so it works no matter which API process answers.
-"""
 from __future__ import annotations
 
 import json
