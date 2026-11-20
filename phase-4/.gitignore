@@ -15,3 +15,5 @@ backups/
 *.sqlite
 final_export/
 live_export/
+
+.env.production
