@@ -1,7 +1,3 @@
-"""Celery worker. Start it with:  celery -A app.worker.celery_app worker --loglevel=INFO
-
-Redis is only the *message queue*. Job state and results are stored in the database (table background_jobs),
-so no Celery result backend is needed."""
 from celery import Celery
 
 from .config import settings
