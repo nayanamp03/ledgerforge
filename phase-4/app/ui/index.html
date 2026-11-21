@@ -5,147 +5,296 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LedgerForge</title>
 <style>
-  :root { --bg:#f6f7f9; --card:#fff; --ink:#1b1f24; --muted:#5b6672; --line:#dde1e6; --brand:#1f5fbf; --ok:#14804a; --bad:#b3261e; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#14181d; --card:#1d232a; --ink:#e8ecf0; --muted:#9aa5b1; --line:#2c343d; --brand:#6aa3f5; --ok:#4cc38a; --bad:#f2807a; } }
-  * { box-sizing: border-box; }
-  body { margin:0; font:16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
-  header { padding:14px 16px; border-bottom:1px solid var(--line); background:var(--card); display:flex; justify-content:space-between; align-items:center; gap:8px; }
-  header b { font-size:18px; }
-  main { max-width:760px; margin:0 auto; padding:16px; display:grid; gap:16px; }
-  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
-  h2 { margin:0 0 10px; font-size:17px; }
-  label { display:block; font-size:14px; color:var(--muted); margin:10px 0 4px; }
-  input, select, button { font:inherit; padding:10px 12px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--ink); width:100%; }
-  button { background:var(--brand); color:#fff; border:0; cursor:pointer; margin-top:12px; font-weight:600; }
-  button.secondary { background:transparent; color:var(--brand); border:1px solid var(--brand); }
+  :root { --bg:#f4f6f9; --card:#fff; --ink:#18202a; --muted:#5b6672; --line:#dde1e6; --brand:#1f5fbf; --brand2:#e8f0fc; --ok:#14804a; --bad:#b3261e; --warn:#a15c00; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#12161b; --card:#1b2128; --ink:#e8ecf0; --muted:#9aa5b1; --line:#2b333c; --brand:#6aa3f5; --brand2:#1f2b3d; --ok:#4cc38a; --bad:#f2807a; --warn:#e0a24a; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { position:sticky; top:0; z-index:5; background:var(--card); border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px; padding:10px 14px; }
+  header b { font-size:18px; } .grow { flex:1; }
+  .pill { font-size:12px; padding:2px 8px; border-radius:999px; background:var(--brand2); color:var(--brand); }
+  nav { display:flex; gap:6px; overflow-x:auto; padding:8px 14px; background:var(--card); border-bottom:1px solid var(--line); }
+  nav button { white-space:nowrap; width:auto; margin:0; background:transparent; color:var(--ink); border:1px solid transparent; padding:8px 12px; }
+  nav button.on { background:var(--brand2); color:var(--brand); border-color:var(--brand); }
+  main { max-width:1100px; margin:0 auto; padding:14px; display:grid; gap:14px; }
+  section, .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  h2 { margin:0 0 8px; font-size:17px; } h3 { margin:12px 0 6px; font-size:15px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:8px 0 3px; }
+  input, select, button { font:inherit; padding:9px 11px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--ink); width:100%; }
+  button { background:var(--brand); color:#fff; border:0; cursor:pointer; font-weight:600; margin-top:10px; }
+  button.sec { background:transparent; color:var(--brand); border:1px solid var(--brand); }
   button:disabled { opacity:.5; cursor:wait; }
-  .bar { height:14px; background:var(--line); border-radius:8px; overflow:hidden; margin:10px 0 4px; }
-  .bar > i { display:block; height:100%; width:0; background:var(--brand); transition:width .3s; }
-  table { width:100%; border-collapse:collapse; font-size:14px; }
-  td, th { padding:6px 4px; border-bottom:1px solid var(--line); text-align:left; }
-  td.n, th.n { text-align:right; font-variant-numeric: tabular-nums; }
-  .ok { color:var(--ok); font-weight:600; } .bad { color:var(--bad); font-weight:600; } .muted { color:var(--muted); font-size:14px; }
-  .scroll { overflow-x:auto; }
+  .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; align-items:end; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .kpi .v { font-size:22px; font-weight:700; margin-top:2px; } .kpi .l { color:var(--muted); font-size:13px; }
+  .bar { height:14px; background:var(--line); border-radius:8px; overflow:hidden; margin:10px 0 4px; } .bar > i { display:block; height:100%; width:0; background:var(--brand); transition:width .3s; }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { padding:6px 5px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  .n { text-align:right !important; font-variant-numeric:tabular-nums; } .scroll { overflow-x:auto; }
+  tr.click { cursor:pointer; } tr.click:hover { background:var(--brand2); }
+  .ok { color:var(--ok); font-weight:600; } .bad { color:var(--bad); font-weight:600; } .muted { color:var(--muted); font-size:13px; } .warn { color:var(--warn); }
+  .pager { display:flex; gap:8px; align-items:center; margin-top:8px; } .pager button { width:auto; margin:0; padding:6px 12px; }
+  .tabs { display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap; } .tabs button { width:auto; margin:0; padding:6px 12px; }
+  .grp td:first-child { font-weight:600; } .ind1 td:first-child { padding-left:20px; } .ind2 td:first-child { padding-left:36px; }
   [hidden] { display:none !important; }
+  #login { max-width:420px; margin:30px auto; }
 </style>
 </head>
 <body>
-<header><b>LedgerForge</b><span id="who" class="muted"></span><button id="logout" class="secondary" style="width:auto;margin:0;padding:6px 12px" hidden>Log out</button></header>
+<header><b>LedgerForge</b><span class="pill" id="health">checking...</span><span class="grow"></span><span id="who" class="muted"></span><button id="logout" class="sec" style="width:auto;margin:0;padding:6px 12px" hidden>Log out</button></header>
+<nav id="nav" hidden></nav>
 <main>
-  <section id="login">
+  <section id="login" hidden>
     <h2>Log in</h2>
     <label for="email">E-mail</label><input id="email" type="email" autocomplete="username" placeholder="hr@ledgerforge.local">
     <label for="password">Password</label><input id="password" type="password" autocomplete="current-password">
     <button id="loginBtn">Log in</button>
     <p id="loginMsg" class="bad"></p>
+    <p class="muted">Demo company: Zenith Nova Technologies. Roles: Admin, HR, Accountant, Employee.</p>
   </section>
-
-  <section id="payrollCard" hidden>
-    <h2>1. Run the 18-month payroll</h2>
-    <p class="muted">Starts a background job that calculates every month with the payroll engine and compares it with the official totals.</p>
-    <button id="runBtn">Run payroll</button>
-    <div class="bar"><i id="barFill"></i></div>
-    <div id="jobMsg" class="muted"></div>
-    <div class="scroll"><table id="runsTable" hidden><thead><tr><th>Run</th><th class="n">Employees</th><th class="n">Net pay</th><th>Matches official</th></tr></thead><tbody></tbody></table></div>
-  </section>
-
-  <section id="payslipCard" hidden>
-    <h2>2. View a payslip</h2>
-    <label for="runSel">Month</label><select id="runSel"></select>
-    <label for="empId">Employee id</label><input id="empId" value="EMP-0002">
-    <button id="slipBtn">Show payslip</button>
-    <button id="pdfBtn" class="secondary">Open PDF</button>
-    <div id="slip" style="margin-top:12px"></div>
-  </section>
+  <div id="view"></div>
 </main>
 <script>
 const API = "/api/v1";
 const $ = id => document.getElementById(id);
-let token = sessionStorage.getItem("lf_token");
-let me = sessionStorage.getItem("lf_email") || "";
+let token = sessionStorage.getItem("lf_token"), me = sessionStorage.getItem("lf_email") || "";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const money = v => (v === null || v === undefined || v === "") ? "" : Number(v).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const crore = v => { v = Number(v); return Math.abs(v) >= 1e7 ? (v / 1e7).toFixed(2) + " Cr" : Math.abs(v) >= 1e5 ? (v / 1e5).toFixed(2) + " L" : money(v); };
 
 async function api(path, opts = {}) {
   const r = await fetch(API + path, { ...opts, headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}), ...(opts.headers || {}) } });
   if (r.status === 401 && path !== "/auth/login") { logout(); throw new Error("Session expired, please log in again"); }
   return r;
 }
-const money = s => Number(s).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-
-function show() {
-  const on = !!token;
-  $("login").hidden = on; $("payrollCard").hidden = !on; $("payslipCard").hidden = !on; $("logout").hidden = !on;
-  $("who").textContent = on ? me : "";
-  if (on) loadRuns();
+async function getJSON(path) {
+  const r = await api(path);
+  if (r.status === 403) throw new Error("Your role is not allowed to see this.");
+  if (!r.ok) { let d = ""; try { d = (await r.json()).detail; } catch (e) {} throw new Error(d || ("Error " + r.status)); }
+  return { data: await r.json(), headers: r.headers };
 }
-function logout() { token = null; sessionStorage.clear(); show(); }
-$("logout").onclick = logout;
+const view = html => { $("view").innerHTML = html; };
+const err = e => `<section><span class="bad">${esc(e.message || e)}</span></section>`;
 
+/* ---------------- navigation ---------------- */
+const SCREENS = [["dash", "Dashboard"], ["emp", "Employees"], ["pay", "Payroll"], ["fin", "Finance"], ["inv", "Invoices"], ["exp", "Expenses"], ["exports", "Exports"]];
+function go(name, arg) {
+  location.hash = name;
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.s === name));
+  ({ dash, emp, pay, fin, inv, exp, exports: exportsScreen }[name] || dash)(arg);
+}
+function showApp() {
+  const on = !!token;
+  $("login").hidden = on; $("nav").hidden = !on; $("logout").hidden = !on; $("who").textContent = on ? me : "";
+  if (!on) { view(""); return; }
+  $("nav").innerHTML = SCREENS.map(([k, t]) => `<button data-s="${k}">${t}</button>`).join("");
+  $("nav").querySelectorAll("button").forEach(b => b.onclick = () => go(b.dataset.s));
+  go((location.hash || "#dash").slice(1).split("?")[0]);
+}
+function logout() { token = null; sessionStorage.clear(); showApp(); }
+$("logout").onclick = logout;
 $("loginBtn").onclick = async () => {
   $("loginMsg").textContent = "";
   try {
     const r = await api("/auth/login", { method: "POST", body: JSON.stringify({ email: $("email").value, password: $("password").value }) });
     if (!r.ok) { $("loginMsg").textContent = (await r.json()).detail || "Login failed"; return; }
     token = (await r.json()).access_token; me = $("email").value;
-    sessionStorage.setItem("lf_token", token); sessionStorage.setItem("lf_email", me); $("password").value = "";
-    show();
+    sessionStorage.setItem("lf_token", token); sessionStorage.setItem("lf_email", me); $("password").value = ""; showApp();
   } catch (e) { $("loginMsg").textContent = e.message; }
 };
+fetch("/health").then(r => r.json().then(j => { $("health").textContent = r.ok ? "online, database ok" : "database problem"; $("health").style.color = r.ok ? "var(--ok)" : "var(--bad)"; })).catch(() => { $("health").textContent = "offline"; });
 
-async function loadRuns() {
-  const r = await api("/payroll/runs?page_size=100");
-  if (!r.ok) { $("runSel").innerHTML = ""; return; }
-  const runs = await r.json();
-  $("runSel").innerHTML = runs.map(x => `<option value="${esc(x.run_id)}">${esc(x.run_id)}</option>`).join("");
+/* ---------------- 1. dashboard ---------------- */
+async function dash() {
+  view(`<section><h2>Dashboard</h2><span class="muted">Loading...</span></section>`);
+  const safe = p => getJSON(p).then(x => x, e => ({ error: e.message }));
+  const [emps, runs, pl, bs, rec] = await Promise.all([safe("/employees?page_size=1"), safe("/payroll/runs?page_size=100"), safe("/reports/profit-and-loss"), safe("/reports/balance-sheet"), safe("/receivables?page_size=500")]);
+  const kpi = (l, v, cls = "") => `<div class="kpi"><div class="l">${l}</div><div class="v ${cls}">${v}</div></div>`;
+  let last = null;
+  if (runs.data && runs.data.length) { const id = runs.data[runs.data.length - 1].run_id; const s = await safe(`/payroll/runs/${id}/summary`); last = { id, s: s.data }; }
+  const recv = rec.data ? rec.data.reduce((a, c) => a + Number(c.balance_due), 0) : null;
+  const over = rec.data ? rec.data.reduce((a, c) => a + Number(c.overdue_amount), 0) : null;
+  view(`<section><h2>Dashboard</h2><p class="muted">Live numbers from the ledger and the payroll engine.</p></section>
+  <div class="kpis">
+    ${kpi("Employees", emps.data ? emps.data.total : "n/a")}
+    ${kpi("Payroll runs", runs.data ? runs.data.length : "n/a")}
+    ${kpi(last ? `Net pay, ${esc(last.id)}` : "Latest net pay", last && last.s ? crore(last.s.net_pay) : "n/a")}
+    ${kpi("Payroll matches official", last && last.s ? (last.s.matches_official ? "Yes" : "No") : "n/a", last && last.s && last.s.matches_official ? "ok" : "")}
+    ${kpi("Income (this FY)", pl.data ? crore(pl.data.total_income) : "n/a")}
+    ${kpi("Net profit", pl.data ? crore(pl.data.net_profit) : "n/a", "ok")}
+    ${kpi("Total assets", bs.data ? crore(bs.data.total_assets) : "n/a")}
+    ${kpi("Balance sheet balances", bs.data ? (bs.data.balanced ? "Yes" : "No") : "n/a", bs.data && bs.data.balanced ? "ok" : "bad")}
+    ${kpi("Receivable from clients", recv === null ? "n/a" : crore(recv))}
+    ${kpi("Overdue", over === null ? "n/a" : crore(over), over > 0 ? "warn" : "")}
+  </div>
+  ${[emps, runs, pl, bs, rec].some(x => x.error) ? `<p class="muted">Some tiles show n/a because your role cannot read them.</p>` : ""}`);
 }
 
-$("runBtn").onclick = async () => {
+/* ---------------- 2. employees ---------------- */
+let empState = { q: "", page: 1 };
+async function emp() {
+  view(`<section><h2>Employees</h2><div class="row"><div><label for="q">Search name or e-mail</label><input id="q" value="${esc(empState.q)}"></div><div><button id="qBtn">Search</button></div></div><div id="empList"></div></section><div id="empDetail"></div>`);
+  $("qBtn").onclick = () => { empState.q = $("q").value; empState.page = 1; loadEmps(); };
+  $("q").onkeydown = e => { if (e.key === "Enter") $("qBtn").click(); };
+  loadEmps();
+}
+async function loadEmps() {
+  $("empList").innerHTML = "Loading...";
+  try {
+    const { data } = await getJSON(`/employees?page=${empState.page}&page_size=15&q=${encodeURIComponent(empState.q)}`);
+    $("empList").innerHTML = `<div class="scroll"><table><thead><tr><th>ID</th><th>Name</th><th>Dept</th><th>Location</th><th>Status</th></tr></thead><tbody>
+      ${data.items.map(e => `<tr class="click" data-id="${esc(e.employee_id)}"><td>${esc(e.employee_id)}</td><td>${esc(e.full_name)}</td><td>${esc(e.department_id)}</td><td>${esc(e.work_location)}</td><td>${esc(e.employment_status)}</td></tr>`).join("")}</tbody></table></div>
+      <div class="pager"><button class="sec" id="prev" ${data.page <= 1 ? "disabled" : ""}>Prev</button><span class="muted">Page ${data.page} of ${data.pages}, ${data.total} people</span><button class="sec" id="next" ${data.page >= data.pages ? "disabled" : ""}>Next</button></div>`;
+    $("prev").onclick = () => { empState.page--; loadEmps(); }; $("next").onclick = () => { empState.page++; loadEmps(); };
+    $("empList").querySelectorAll("tr.click").forEach(tr => tr.onclick = () => empDetail(tr.dataset.id));
+  } catch (e) { $("empList").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+}
+async function empDetail(id) {
+  $("empDetail").innerHTML = `<section>Loading ${esc(id)}...</section>`;
+  try {
+    const [e, s, t] = await Promise.all([getJSON(`/employees/${id}`), getJSON(`/employees/${id}/salary`).catch(() => null), getJSON(`/employees/${id}/team`).catch(() => null)]);
+    const d = e.data;
+    $("empDetail").innerHTML = `<section><h2>${esc(d.full_name)} <span class="pill">${esc(d.employee_id)}</span></h2>
+      <p class="muted">${esc(d.employment_type)} · ${esc(d.work_location)} · hired ${esc(d.hire_date)} · manager ${esc(d.manager_id || "none")} · ${esc(d.employment_status)}</p>
+      ${s ? `<h3>Salary today: ${money(s.data.monthly_gross)} per month <span class="muted">(from ${esc(s.data.effective_from)})</span></h3><div class="scroll"><table><tbody>${s.data.components.map(c => `<tr><td>${esc(c.component_name)}</td><td class="muted">${esc(c.component_type)}</td><td class="n">${money(c.monthly_amount)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+      ${t ? `<h3>Direct reports: ${t.data.team_size}</h3>` : ""}
+      <button class="sec" id="toSlip" style="width:auto">View this person's payslip</button></section>`;
+    $("toSlip").onclick = () => { slipPrefill = id; go("pay"); };
+  } catch (e2) { $("empDetail").innerHTML = err(e2); }
+}
+
+/* ---------------- 3. payroll ---------------- */
+let slipPrefill = null;
+async function pay() {
+  view(`<section><h2>1. Run the 18-month payroll</h2><p class="muted">Starts a background job that calculates every month with the payroll engine and compares it with the official totals.</p>
+    <button id="runBtn">Run payroll</button><div class="bar"><i id="barFill"></i></div><div id="jobMsg" class="muted"></div>
+    <div class="scroll"><table id="runsTable" hidden><thead><tr><th>Run</th><th class="n">Employees</th><th class="n">Gross</th><th class="n">Net pay</th><th>Matches official</th></tr></thead><tbody></tbody></table></div></section>
+  <section><h2>2. View a payslip</h2><div class="row"><div><label for="runSel">Month</label><select id="runSel"></select></div><div><label for="empId">Employee id</label><input id="empId" value="${esc(slipPrefill || "EMP-0002")}"></div></div>
+    <div class="row"><button id="slipBtn">Show payslip</button><button id="pdfBtn" class="sec">Open PDF</button></div><div id="slip" style="margin-top:10px"></div></section>
+  <section><h2>3. Statutory reports (PF, ESI, TDS)</h2><div class="row"><div><label for="stRun">Month</label><select id="stRun"></select></div><div><label for="stKind">Report</label><select id="stKind"><option value="pf">PF</option><option value="esi">ESI</option><option value="tds">TDS</option></select></div><div><button id="stBtn">Show report</button></div></div><div id="st" style="margin-top:10px"></div></section>`);
+  slipPrefill = null;
+  try { const { data } = await getJSON("/payroll/runs?page_size=100"); const opts = data.map(x => `<option value="${esc(x.run_id)}">${esc(x.run_id)}</option>`).join(""); $("runSel").innerHTML = opts; $("stRun").innerHTML = opts; } catch (e) { $("slip").innerHTML = `<span class="muted">${esc(e.message)}</span>`; }
+  $("runBtn").onclick = runJob; $("slipBtn").onclick = showSlip; $("pdfBtn").onclick = openPdf; $("stBtn").onclick = showStat;
+}
+async function runJob() {
   $("runBtn").disabled = true; $("barFill").style.width = "0"; $("runsTable").hidden = true; $("jobMsg").textContent = "Starting...";
   try {
-    const r = await api("/payroll/bulk-runs", { method: "POST", body: "{}" });
-    const body = await r.json();
+    const r = await api("/payroll/bulk-runs", { method: "POST", body: "{}" }); const body = await r.json();
+    if (r.status === 403) { $("jobMsg").innerHTML = `<span class="bad">Only HR and Admin can run payroll.</span>`; return; }
     if (!r.ok) { $("jobMsg").innerHTML = `<span class="bad">${esc(body.detail)}</span>`; return; }
-    await poll(body.job_id);
-  } catch (e) { $("jobMsg").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
-  finally { $("runBtn").disabled = false; }
-};
-
-async function poll(jobId) {
-  for (;;) {
-    const j = await (await api("/jobs/" + jobId)).json();
-    $("barFill").style.width = j.progress.percent + "%";
-    $("jobMsg").textContent = `${j.status}: ${j.progress.done} of ${j.progress.total} months`;
-    if (j.status === "SUCCEEDED") {
-      $("jobMsg").innerHTML = `<span class="${j.result.all_match_official ? "ok" : "bad"}">Done. ${j.result.employee_months} employee-months. ${j.result.all_match_official ? "Every month matches the official totals." : "Some months differ from the official totals."}</span>`;
-      $("runsTable").hidden = false;
-      $("runsTable").querySelector("tbody").innerHTML = j.result.runs.map(r =>
-        `<tr><td>${esc(r.run_id)}</td><td class="n">${r.employees}</td><td class="n">${money(r.net_pay)}</td><td class="${r.matches_official ? "ok" : "bad"}">${r.matches_official ? "yes" : "NO"}</td></tr>`).join("");
-      return;
+    for (;;) {
+      const j = await (await api("/jobs/" + body.job_id)).json();
+      $("barFill").style.width = j.progress.percent + "%"; $("jobMsg").textContent = `${j.status}: ${j.progress.done} of ${j.progress.total} months`;
+      if (j.status === "SUCCEEDED") {
+        $("jobMsg").innerHTML = `<span class="${j.result.all_match_official ? "ok" : "bad"}">Done. ${j.result.employee_months} employee-months. ${j.result.all_match_official ? "Every month matches the official totals." : "Some months differ from the official totals."}</span>`;
+        $("runsTable").hidden = false;
+        $("runsTable").querySelector("tbody").innerHTML = j.result.runs.map(x => `<tr><td>${esc(x.run_id)}</td><td class="n">${x.employees}</td><td class="n">${money(x.gross_pay)}</td><td class="n">${money(x.net_pay)}</td><td class="${x.matches_official ? "ok" : "bad"}">${x.matches_official ? "yes" : "NO"}</td></tr>`).join(""); return;
+      }
+      if (j.status === "FAILED") { $("jobMsg").innerHTML = `<span class="bad">Failed: ${esc(j.error)}</span>`; return; }
+      await new Promise(res => setTimeout(res, 1000));
     }
-    if (j.status === "FAILED") { $("jobMsg").innerHTML = `<span class="bad">Failed: ${esc(j.error)}</span>`; return; }
-    await new Promise(res => setTimeout(res, 1000));
-  }
+  } catch (e) { $("jobMsg").innerHTML = `<span class="bad">${esc(e.message)}</span>`; } finally { $("runBtn").disabled = false; }
 }
-
-const line = l => `<tr><td>${esc(l.label ?? l.name ?? "")}</td><td class="n">${esc(l.amount_display ?? l.amount ?? "")}</td></tr>`;
-$("slipBtn").onclick = async () => {
+const line = l => `<tr><td>${esc(l.label)}</td><td class="n">${esc(l.amount_display ?? l.amount)}</td></tr>`;
+async function showSlip() {
   $("slip").innerHTML = "Loading...";
-  const r = await api(`/payslips/${encodeURIComponent($("empId").value.trim())}/${encodeURIComponent($("runSel").value)}`);
-  const p = await r.json();
-  if (!r.ok) { $("slip").innerHTML = `<span class="bad">${esc(p.detail || "Not found")}</span>`; return; }
-  $("slip").innerHTML = `<h3 style="margin:0">${esc(p.employee.name)} <span class="muted">${esc(p.period_label)}</span></h3>
-    <div class="scroll"><table><tr><th colspan="2">Earnings</th></tr>${p.earnings.map(line).join("")}
-    <tr><th>Gross pay</th><th class="n">${esc(p.gross_pay_display)}</th></tr>
-    <tr><th colspan="2">Deductions</th></tr>${p.deductions.map(line).join("")}
-    <tr><th>Total deductions</th><th class="n">${esc(p.total_deductions_display)}</th></tr>
-    <tr><th>Net pay</th><th class="n ok">${esc(p.net_pay_display)}</th></tr></table></div>`;
-};
-$("pdfBtn").onclick = async () => {
+  try {
+    const { data: p } = await getJSON(`/payslips/${encodeURIComponent($("empId").value.trim())}/${encodeURIComponent($("runSel").value)}`);
+    $("slip").innerHTML = `<h3 style="margin:0">${esc(p.employee.name)} <span class="muted">${esc(p.period_label)}</span></h3><div class="scroll"><table><tr><th colspan="2">Earnings</th></tr>${p.earnings.map(line).join("")}
+      <tr><th>Gross pay</th><th class="n">${esc(p.gross_pay_display)}</th></tr><tr><th colspan="2">Deductions</th></tr>${p.deductions.map(line).join("")}
+      <tr><th>Total deductions</th><th class="n">${esc(p.total_deductions_display)}</th></tr><tr><th>Net pay</th><th class="n ok">${esc(p.net_pay_display)}</th></tr></table></div>`;
+  } catch (e) { $("slip").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+}
+async function openPdf() {
   const r = await api(`/payslips/${encodeURIComponent($("empId").value.trim())}/${encodeURIComponent($("runSel").value)}/pdf`);
   if (!r.ok) { $("slip").innerHTML = `<span class="bad">Could not load the PDF</span>`; return; }
   window.open(URL.createObjectURL(await r.blob()), "_blank");
-};
-show();
+}
+async function showStat() {
+  $("st").innerHTML = "Loading...";
+  try {
+    const { data: d } = await getJSON(`/reports/statutory/${$("stRun").value}/${$("stKind").value}?format=json`);
+    const cols = Object.keys(d.rows[0] || {}); const head = d.totals ? Object.entries(d.totals).map(([k, v]) => `<span class="pill">${esc(k)}: ${money(v)}</span>`).join(" ") : "";
+    $("st").innerHTML = `<p><b>${esc(d.report)}</b> · ${esc(d.run_id)} · ${d.employees} employees</p><p>${head}</p><div class="scroll"><table><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${d.rows.slice(0, 10).map(r => `<tr>${cols.map(c => `<td>${esc(typeof r[c] === "number" ? money(r[c]) : r[c])}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="muted">First 10 rows of ${d.rows.length}. Use Exports for everything.</p>`;
+  } catch (e) { $("st").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+}
+
+/* ---------------- 4. finance ---------------- */
+let finTab = "tb";
+function fin() {
+  view(`<section><h2>Financial reports</h2><div class="tabs"><button class="${finTab === "tb" ? "" : "sec"}" data-t="tb">Trial balance</button><button class="${finTab === "pl" ? "" : "sec"}" data-t="pl">Profit and loss</button><button class="${finTab === "bs" ? "" : "sec"}" data-t="bs">Balance sheet</button></div>
+    <div class="row"><div id="fFromBox"><label for="fFrom">From</label><input id="fFrom" type="date" value="2025-04-01"></div><div><label for="fTo">To / as of</label><input id="fTo" type="date" value="2025-09-30"></div><div><button id="fGo">Show</button></div></div><div id="fOut" style="margin-top:10px"></div></section>`);
+  document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { finTab = b.dataset.t; fin(); });
+  $("fFromBox").hidden = finTab === "bs"; $("fGo").onclick = loadFin; loadFin();
+}
+const tree = (nodes, lvl = 0) => nodes.map(n => `<tr class="${n.is_group ? "grp" : ""} ind${Math.min(lvl, 2)}"><td>${esc(n.account_code)} ${esc(n.account_name)}</td><td class="n">${money(n.amount)}</td></tr>${tree(n.children || [], lvl + 1)}`).join("");
+async function loadFin() {
+  $("fOut").innerHTML = "Loading...";
+  const f = $("fFrom").value, t = $("fTo").value;
+  try {
+    if (finTab === "tb") {
+      const { data: d } = await getJSON(`/reports/trial-balance?from_date=${f}&to_date=${t}`);
+      $("fOut").innerHTML = `<p class="${d.balanced ? "ok" : "bad"}">${d.balanced ? "Balanced: total debits equal total credits." : "NOT balanced"} Debits ${money(d.total_debit)} · Credits ${money(d.total_credit)}</p>
+        <div class="scroll"><table><thead><tr><th>Account</th><th>Type</th><th class="n">Debit</th><th class="n">Credit</th></tr></thead><tbody>${d.rows.map(r => `<tr><td>${esc(r.account_code)} ${esc(r.account_name)}</td><td class="muted">${esc(r.account_type)}</td><td class="n">${money(r.debit_balance)}</td><td class="n">${money(r.credit_balance)}</td></tr>`).join("")}
+        <tr><th colspan="2">Total</th><th class="n">${money(d.total_debit_balance)}</th><th class="n">${money(d.total_credit_balance)}</th></tr></tbody></table></div>`;
+    } else if (finTab === "pl") {
+      const { data: d } = await getJSON(`/reports/profit-and-loss?from_date=${f}&to_date=${t}`);
+      $("fOut").innerHTML = `<div class="scroll"><table><tbody><tr><th colspan="2">Income</th></tr>${tree(d.income)}<tr><th>Total income</th><th class="n">${money(d.total_income)}</th></tr><tr><th colspan="2">Expenses</th></tr>${tree(d.expenses)}<tr><th>Total expenses</th><th class="n">${money(d.total_expenses)}</th></tr><tr><th>Net profit</th><th class="n ok">${money(d.net_profit)}</th></tr></tbody></table></div>`;
+    } else {
+      const { data: d } = await getJSON(`/reports/balance-sheet?as_of=${t}`);
+      $("fOut").innerHTML = `<p class="${d.balanced ? "ok" : "bad"}">${d.balanced ? "Balances: Assets = Liabilities + Equity + current profit." : "Does NOT balance"} Difference ${money(d.difference)}</p>
+        <div class="scroll"><table><tbody><tr><th colspan="2">Assets</th></tr>${tree(d.assets)}<tr><th>Total assets</th><th class="n">${money(d.total_assets)}</th></tr>
+        <tr><th colspan="2">Liabilities</th></tr>${tree(d.liabilities)}<tr><th>Total liabilities</th><th class="n">${money(d.total_liabilities)}</th></tr>
+        <tr><th colspan="2">Equity</th></tr>${tree(d.equity)}<tr><td>Current year profit</td><td class="n">${money(d.current_profit)}</td></tr><tr><th>Total equity</th><th class="n">${money(d.total_equity)}</th></tr>
+        <tr><th>Liabilities + equity</th><th class="n">${money(d.total_liabilities_and_equity)}</th></tr></tbody></table></div>`;
+    }
+  } catch (e) { $("fOut").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+}
+
+/* ---------------- 5. invoices ---------------- */
+let invTab = "list", invPage = 1;
+async function inv() {
+  view(`<section><h2>Invoices and receivables</h2><div class="tabs"><button class="${invTab === "list" ? "" : "sec"}" data-t="list">Invoices</button><button class="${invTab === "rec" ? "" : "sec"}" data-t="rec">Who owes us</button></div><div id="invOut">Loading...</div></section>`);
+  document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { invTab = b.dataset.t; invPage = 1; inv(); });
+  try {
+    if (invTab === "list") {
+      const { data } = await getJSON(`/invoices?page=${invPage}&page_size=15`);
+      $("invOut").innerHTML = `<div class="scroll"><table><thead><tr><th>Number</th><th>Client</th><th>Due</th><th class="n">Total</th><th class="n">Balance</th><th>Status</th></tr></thead><tbody>${data.items.map(i => `<tr><td>${esc(i.invoice_number)}</td><td>${esc(i.client_id)}</td><td>${esc(i.due_date)}</td><td class="n">${money(i.total_amount)}</td><td class="n">${money(i.balance_due)}</td><td>${esc(i.status)}</td></tr>`).join("")}</tbody></table></div>
+        <div class="pager"><button class="sec" id="ip" ${data.page <= 1 ? "disabled" : ""}>Prev</button><span class="muted">Page ${data.page} of ${data.pages}, ${data.total} invoices</span><button class="sec" id="in" ${data.page >= data.pages ? "disabled" : ""}>Next</button></div>`;
+      $("ip").onclick = () => { invPage--; inv(); }; $("in").onclick = () => { invPage++; inv(); };
+    } else {
+      const { data } = await getJSON("/receivables?page_size=500");
+      $("invOut").innerHTML = `<div class="scroll"><table><thead><tr><th>Client</th><th class="n">Open invoices</th><th class="n">Balance due</th><th class="n">Overdue</th><th>Oldest due</th></tr></thead><tbody>${data.map(c => `<tr><td>${esc(c.client_name)}</td><td class="n">${c.open_invoices}</td><td class="n">${money(c.balance_due)}</td><td class="n ${Number(c.overdue_amount) > 0 ? "warn" : ""}">${money(c.overdue_amount)}</td><td>${esc(c.oldest_due_date)}</td></tr>`).join("")}</tbody></table></div>`;
+    }
+  } catch (e) { $("invOut").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+}
+
+/* ---------------- 6. expenses ---------------- */
+async function exp() {
+  view(`<section><h2>Vendor bills</h2><div id="exOut">Loading...</div></section>`);
+  try {
+    const { data } = await getJSON("/expenses?page_size=25");
+    $("exOut").innerHTML = `<div class="scroll"><table><thead><tr><th>Date</th><th>Vendor</th><th>Description</th><th class="n">Total (with GST)</th><th>Status</th></tr></thead><tbody>${data.map(x => `<tr><td>${esc(x.expense_date)}</td><td>${esc(x.vendor_id)}</td><td>${esc(x.description)}</td><td class="n">${money(x.total_amount)}</td><td>${esc(x.status)}</td></tr>`).join("")}</tbody></table></div><p class="muted">Newest 25 bills. Bills need approval by a different person before they can be paid.</p>`;
+  } catch (e) { $("exOut").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+}
+
+/* ---------------- 7. exports ---------------- */
+function exportsScreen() {
+  view(`<section><h2>Exports</h2><p class="muted">Download data as CSV or Excel. Employee exports never include date of birth.</p>
+    <div class="row"><div><label for="xFrom">From date</label><input id="xFrom" type="date"></div><div><label for="xTo">To date</label><input id="xTo" type="date"></div><div><label for="xSince">Only changes since</label><input id="xSince" type="date"></div></div>
+    <div class="row"><button data-x="employees|csv">Employees CSV</button><button data-x="payroll|csv">Payroll CSV</button><button data-x="payroll|xlsx">Payroll Excel</button><button data-x="ledger|csv">Ledger CSV</button></div><p id="xMsg" class="muted"></p></section>`);
+  document.querySelectorAll("button[data-x]").forEach(b => b.onclick = async () => {
+    const [what, fmt] = b.dataset.x.split("|"); const q = new URLSearchParams({ format: fmt });
+    const f = $("xFrom").value, t = $("xTo").value, s = $("xSince").value;
+    if (f) q.set(what === "employees" ? "hired_from" : "from_date", f); if (t) q.set(what === "employees" ? "hired_to" : "to_date", t); if (s) q.set("since", s);
+    $("xMsg").textContent = "Preparing " + what + "...";
+    const r = await api(`/exports/${what}?${q}`);
+    if (r.status === 403) { $("xMsg").innerHTML = `<span class="bad">Your role is not allowed to export ${esc(what)}.</span>`; return; }
+    if (!r.ok) { $("xMsg").innerHTML = `<span class="bad">Export failed (${r.status})</span>`; return; }
+    const blob = await r.blob(), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${what}.${fmt}`; a.click();
+    $("xMsg").innerHTML = `<span class="ok">Downloaded ${what}.${fmt}</span>`;
+  });
+}
+showApp();
 </script>
 </body>
 </html>
