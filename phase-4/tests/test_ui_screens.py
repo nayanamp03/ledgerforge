@@ -22,3 +22,9 @@ def test_every_api_path_used_by_the_ui_exists(root_client):
               "/reports/balance-sheet", "/receivables", "/invoices", "/expenses", "/exports/employees", "/auth/login", "/jobs/x"]
     for path in wanted:
         assert exists(path.replace("/x", "/abc")), path
+
+
+def test_ui_never_sends_an_empty_search_and_shows_readable_errors(root_client):
+    page = root_client.get("/ui").text
+    assert "q.length >= 2" in page          # the API needs at least 2 letters; an empty search must not send q=
+    assert "Array.isArray(d)" in page       # validation errors are lists: never show [object Object]

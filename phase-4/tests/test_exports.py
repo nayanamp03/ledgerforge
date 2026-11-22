@@ -84,3 +84,22 @@ def test_export_permissions(client, auth_headers):
     assert client.get("/exports/employees", headers=auth_headers("ACCOUNTANT")).status_code == 403
     assert client.get("/exports/ledger", headers=auth_headers("HR")).status_code == 403
     assert client.get("/exports/payroll?format=pdf", headers=auth_headers("HR")).status_code == 422
+
+
+def test_exports_do_not_rely_on_server_side_cursors(client, auth_headers, monkeypatch):
+    """Hosted databases behind a pooler return nothing for server-side cursors: the export must work without yield_per."""
+    import inspect
+
+    from app.routers import exports
+
+    assert "yield_per" not in inspect.getsource(exports)
+    rows_csv = client.get("/exports/employees", headers=auth_headers("HR")).text.splitlines()
+    assert len(rows_csv) == 746
+
+
+def test_export_is_complete_across_several_batches(client, auth_headers, monkeypatch):
+    from app.routers import exports
+
+    monkeypatch.setattr(exports, "CHUNK", 100)  # 745 people -> 8 batches
+    data = client.get("/exports/employees", headers=auth_headers("HR")).text.splitlines()
+    assert len(data) == 746 and len(set(l.split(",")[0] for l in data)) == 746

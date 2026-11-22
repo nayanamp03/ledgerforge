@@ -69,7 +69,7 @@ async function api(path, opts = {}) {
 async function getJSON(path) {
   const r = await api(path);
   if (r.status === 403) throw new Error("Your role is not allowed to see this.");
-  if (!r.ok) { let d = ""; try { d = (await r.json()).detail; } catch (e) {} throw new Error(d || ("Error " + r.status)); }
+  if (!r.ok) { let d = ""; try { d = (await r.json()).detail; } catch (e) {} if (Array.isArray(d)) d = d.map(x => (x.loc ? x.loc[x.loc.length - 1] + ": " : "") + x.msg).join("; "); else if (d && typeof d === "object") d = JSON.stringify(d); throw new Error(d || ("Error " + r.status)); }
   return { data: await r.json(), headers: r.headers };
 }
 const view = html => { $("view").innerHTML = html; };
@@ -132,7 +132,7 @@ async function dash() {
 /* ---------------- 2. employees ---------------- */
 let empState = { q: "", page: 1 };
 async function emp() {
-  view(`<section><h2>Employees</h2><div class="row"><div><label for="q">Search name or e-mail</label><input id="q" value="${esc(empState.q)}"></div><div><button id="qBtn">Search</button></div></div><div id="empList"></div></section><div id="empDetail"></div>`);
+  view(`<section><h2>Employees</h2><div class="row"><div><label for="q">Search name or e-mail (2+ letters)</label><input id="q" value="${esc(empState.q)}"></div><div><button id="qBtn">Search</button></div></div><div id="empList"></div></section><div id="empDetail"></div>`);
   $("qBtn").onclick = () => { empState.q = $("q").value; empState.page = 1; loadEmps(); };
   $("q").onkeydown = e => { if (e.key === "Enter") $("qBtn").click(); };
   loadEmps();
@@ -140,7 +140,7 @@ async function emp() {
 async function loadEmps() {
   $("empList").innerHTML = "Loading...";
   try {
-    const { data } = await getJSON(`/employees?page=${empState.page}&page_size=15&q=${encodeURIComponent(empState.q)}`);
+    const q = empState.q.trim(); const { data } = await getJSON(`/employees?page=${empState.page}&page_size=15${q.length >= 2 ? "&q=" + encodeURIComponent(q) : ""}`);
     $("empList").innerHTML = `<div class="scroll"><table><thead><tr><th>ID</th><th>Name</th><th>Dept</th><th>Location</th><th>Status</th></tr></thead><tbody>
       ${data.items.map(e => `<tr class="click" data-id="${esc(e.employee_id)}"><td>${esc(e.employee_id)}</td><td>${esc(e.full_name)}</td><td>${esc(e.department_id)}</td><td>${esc(e.work_location)}</td><td>${esc(e.employment_status)}</td></tr>`).join("")}</tbody></table></div>
       <div class="pager"><button class="sec" id="prev" ${data.page <= 1 ? "disabled" : ""}>Prev</button><span class="muted">Page ${data.page} of ${data.pages}, ${data.total} people</span><button class="sec" id="next" ${data.page >= data.pages ? "disabled" : ""}>Next</button></div>`;

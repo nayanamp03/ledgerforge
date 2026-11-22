@@ -42,9 +42,17 @@ def _stream(columns: list[str], stmt, fmt: Fmt, filename: str):
     """stmt yields rows whose attribute names match `columns`."""
 
     def rows() -> Iterator[list]:
+        # Plain LIMIT/OFFSET batches, NOT a server-side cursor: hosted databases behind a connection pooler
+        # (for example Neon's "-pooler" address) do not support server-side cursors and return nothing.
         with SessionLocal() as db:
-            for row in db.execute(stmt.execution_options(yield_per=CHUNK)):
-                yield [_cell(getattr(row, c)) for c in columns]
+            offset = 0
+            while True:
+                batch = db.execute(stmt.limit(CHUNK).offset(offset)).all()
+                if not batch:
+                    break
+                for row in batch:
+                    yield [_cell(getattr(row, c)) for c in columns]
+                offset += CHUNK
 
     headers = {"Content-Disposition": f'attachment; filename="{filename}.{fmt}"', "Cache-Control": "no-store"}
     if fmt == "csv":
