@@ -25,3 +25,4 @@ It is one application. Each folder is a complete, runnable copy of the project a
 Or with Docker: see phase-4/README.md (cp .env.example .env, then docker compose up --build).
 
 Each phase folder has its own README, tests and evidence (test output, checker output, design notes).
+
