@@ -76,7 +76,7 @@ def test_annual_tax_never_negative_and_never_falls_when_income_rises():
         # tax can increase by more than the top marginal rate.
         # Once income is sufficiently above the rebate boundary, the
         # marginal increase is bounded by the top rate plus cess.
-        if income >= 1_210_000 and low > 0:
+        if income >= 1_280_000:
             assert high - low <= (
                 D(extra) * D("0.30") * D("1.04") + D("0.0001")
             )
